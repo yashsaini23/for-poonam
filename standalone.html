@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>P.S. For Poonam, Obviously.</title>
+  <meta name="description" content="A little interactive digital universe made by Duddu (Yash Saini), for Bubu (Poonam)." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23FBE8EE'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23F4BACB'/%3E%3Ctext x='16' y='20' font-family='serif' font-size='11' font-weight='bold' fill='%233E2723' text-anchor='middle'%3EP.S.%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDF8F3',
+            ivory: '#FFFDF9',
+            blush: '#FBE8EE',
+            blushDeep: '#F4BACB',
+            roseAccent: '#D96B8A',
+            lavender: '#EAE2F8',
+            lavenderDeep: '#C3B1E1',
+            peach: '#FCE5D8',
+            peachDeep: '#F4BE9E',
+            cocoaDark: '#3E2723',
+            cocoa: '#6D4C3D',
+            duduBrown: '#9C6B49',
+            duduBelly: '#F2D8C2',
+            nightSky: '#16121E',
+            nightCard: '#221C30',
+            softGrey: '#78717D',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            handwriting: ['"Caveat"', 'cursive'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 12px 40px -12px rgba(109, 76, 61, 0.12)',
+            card: '0 18px 45px -15px rgba(217, 107, 138, 0.18), 0 4px 16px -4px rgba(109, 76, 61, 0.06)',
+            polaroid: '0 14px 28px -8px rgba(62, 39, 35, 0.16)',
+          },
+        }
+      }
+    };
+  </script>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    html, body {
+      background-color: #FDF8F3;
+      color: #3E2723;
+      font-size: clamp(14px, 0.35vw + 13px, 17px);
+      width: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .paper-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+    .stationery-paper {
+      background-color: #FFFDF9;
+      background-image:
+        radial-gradient(#EAE2F8 0.75px, transparent 0.75px),
+        linear-gradient(to bottom, transparent 31px, rgba(156, 107, 73, 0.08) 32px);
+      background-size: 28px 28px, 100% 32px;
+    }
+    .glass-card {
+      background: rgba(255, 253, 249, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(156, 107, 73, 0.12);
+    }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide { animation: fadeSlide 0.35s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-blushDeep/50">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+
+const DEFAULT_CONTENT = {
+  meta: {
+    title: 'P.S. For Poonam, Obviously.',
+    subtitle: 'A little universe made by Duddu, for Bubu.',
+    creatorName: 'Yash Saini',
+    creatorBear: 'Duddu',
+    recipientName: 'Poonam',
+    recipientBear: 'Bubu',
+  },
+  entrance: {
+    line1: 'Someone has made a tiny universe for you.',
+    line2: 'Welcome, Bubu.',
+    line3: 'Made with a questionable amount of overthinking by Duddu.',
+    ctaLabel: 'Enter our little universe →',
+  },
+  banterList: [
+    {
+      id: 'banter-1',
+      lines: [
+        { speaker: 'Duddu', text: 'I made a website.' },
+        { speaker: 'Bubu', text: 'Why?' },
+        { speaker: 'Duddu', text: 'Excellent question. Even I don’t know how to explain the number of hours involved.' },
+      ],
+    },
+    {
+      id: 'banter-2',
+      lines: [
+        { speaker: 'Duddu', text: 'I even picked fancy vocabulary words manually.' },
+        { speaker: 'Bubu', text: 'Without copying quotes off Google?' },
+        { speaker: 'Duddu', text: 'Zero copy-paste! Pure 2 AM dictionary suffering.' },
+      ],
+    },
+    {
+      id: 'banter-3',
+      lines: [
+        { speaker: 'Bubu', text: 'Are there mini-games inside this?' },
+        { speaker: 'Duddu', text: 'Five of them. Because serious paragraphs are overrated.' },
+      ],
+    },
+    {
+      id: 'banter-4',
+      lines: [
+        { speaker: 'Duddu', text: 'Wait—you actually clicked to hear us argue?' },
+        { speaker: 'Bubu', text: 'Less arguing, more snacks please.' },
+      ],
+    },
+    {
+      id: 'banter-5',
+      lines: [
+        { speaker: 'Bubu', text: 'Is there a secret button if I want to step out?' },
+        { speaker: 'Duddu', text: 'Always visible in the top corner. Zero traps, zero pressure.' },
+      ],
+    },
+  ],
+  storyChapters: [
+    {
+      id: 'ch-1', number: '01', title: 'The Beginning', subtitle: 'Before any overthinking existed.', mood: 'Curiosity', pose: 'waving',
+      cards: [
+        { heading: 'The day a stranger walked in', body: 'One day a stranger walked into my team and quietly left me intrigued. Nothing loud or dramatic, just something about the way you were that made me like you a little more each day after that.' },
+        { heading: 'How ordinary days shifted', body: 'Somewhere between effortless teasing and surprisingly real talks, talking to you stopped feeling like routine teamwork and started feeling like the best pause in the day.' },
+      ],
+      dialogue: [
+        { speaker: 'Duddu', text: 'Act normal. Just say something clever.' },
+        { speaker: 'Bubu', text: 'You paused for four minutes just to type "hey".' },
+      ],
+      hiddenMarginNote: 'Margin footnote: Yes, I reread my first messages twice before hitting send.',
+    },
+    {
+      id: 'ch-2', number: '02', title: 'The Little Things', subtitle: 'Small routines that quietly mattered.', mood: 'Warmth', pose: 'snacks',
+      cards: [
+        { heading: 'Not feeling alone anymore', body: "When I wasn't feeling well and was stuck alone in the hostel, you stayed right there for me so I wouldn't feel lonely. Quietly showing up like that meant more than I ever managed to say properly." },
+        { heading: 'Careful vocabulary (literally)', body: 'Fun fact: yes, I actually crafted this myself and hunted down words like it was an exam, simply because lazy copy-paste lines never felt good enough for you.' },
+      ],
+      dialogue: [
+        { speaker: 'Bubu', text: 'Why are there seventeen browser tabs of synonyms open?' },
+        { speaker: 'Duddu', text: 'Mind your business. Quality takes questionable research.' },
+      ],
+      hiddenMarginNote: 'Tiny secret: Even the calmest day feels louder in a good way when you share a piece of it.',
+    },
+    {
+      id: 'ch-3', number: '03', title: 'The Chaos Department', subtitle: 'Where my brain occasionally forgets how to behave.', mood: 'Mischief', pose: 'overthinking',
+      cards: [
+        { heading: 'Inside the overthinking factory', body: 'If overanalyzing a three word reply were an Olympic sport, Duddu would have podium finishes. I rehearse calm speeches in my head and occasionally deliver them completely backwards.' },
+        { heading: 'Teasing without a safety net', body: 'Sometimes humour covers nervousness poorly, and sarcasm misses its timing. Learning when to pause instead of talking faster has been an ongoing software update.' },
+      ],
+      dialogue: [
+        { speaker: 'Duddu', text: 'Wait, did that joke land or did I just dig a small crater?' },
+        { speaker: 'Bubu', text: 'Here is a tiny shovel. Keep smiling though.' },
+      ],
+      hiddenMarginNote: 'Marginalia discovered: Duddu officially admits 87% of his dramatic pauses are just loading screens.',
+    },
+    {
+      id: 'ch-4', number: '04', title: 'The Misunderstanding', subtitle: 'When good intentions still miss the mark.', mood: 'Honesty', pose: 'listening',
+      cards: [
+        { heading: 'Intent vs. impact', body: 'One of the hardest grown up lessons is realizing that meaning well does not erase how something landed. Even when nothing bad was intended, clumsiness still leaves a mark.' },
+        { heading: 'Dropping the defense lawyer', body: 'My instinct used to be explaining my side five different ways so nobody stayed upset. I see now that explaining too fast sounds like defending instead of listening.' },
+      ],
+      dialogue: [
+        { speaker: 'Bubu', text: 'Listening first works way better than a PowerPoint explanation.' },
+        { speaker: 'Duddu', text: 'Noted. Closing the presentation slides now.' },
+      ],
+      hiddenMarginNote: 'Quiet reminder: Understanding someone matters infinitely more than winning a point.',
+    },
+    {
+      id: 'ch-5', number: '05', title: 'A Little Apology', subtitle: 'Plain, accountable, zero spin.', mood: 'Accountability', pose: 'apology',
+      cards: [
+        { heading: 'No excuses, no footnotes', body: 'I am genuinely sorry for the moments I said the wrong thing, handled something impatiently, or made what should have felt light feel heavy instead.' },
+        { heading: 'Your space comes first', body: 'Building this whole universe is not a bargaining chip and it does not ask for an instant fix. You owe me nothing for it; your comfort, pace, and mood matter more than my impatience.' },
+      ],
+      dialogue: [
+        { speaker: 'Duddu', text: 'No excuses this time. Just honest accountability.' },
+        { speaker: 'Bubu', text: 'Okay. That part actually sounds grown up.' },
+      ],
+      hiddenMarginNote: 'Folded note: A sincere sorry never comes with an invoice attached.',
+    },
+    {
+      id: 'ch-6', number: '06', title: 'What I Still Appreciate', subtitle: 'Without conditions or expectations.', mood: 'Gratitude', pose: 'holdingHeart',
+      cards: [
+        { heading: 'Simply who you are', body: 'Your warmth, the razor sharp teasing, the small expressions, and the quiet comfort of just being around your energy, none of that loses its value on difficult days.' },
+        { heading: 'Quiet respect', body: 'Even in silence, appreciation stays intact. Some people bring a rare kind of steadiness and light into your life just by existing the way they do.' },
+      ],
+      dialogue: [
+        { speaker: 'Bubu', text: 'Are you being poetic again?' },
+        { speaker: 'Duddu', text: 'Only slightly. Mostly just honest.' },
+      ],
+      hiddenMarginNote: 'P.S. You are genuinely one of the easiest people to root for.',
+    },
+    {
+      id: 'ch-7', number: '07', title: 'The Unwritten Chapter', subtitle: 'Open pages, zero urgency.', mood: 'Calm', pose: 'stargazing',
+      cards: [
+        { heading: 'No forced endings', body: 'Not every story needs to be wrapped up in ten minutes with dramatic music. Whatever comes next, a laugh, a slow conversation, or simply taking your time, belongs entirely to you.' },
+        { heading: 'Just an open door', body: 'Whenever you feel like visiting this corner again, the lights stay warm and the bears stay friendly. No clocks ticking.' },
+      ],
+      dialogue: [
+        { speaker: 'Duddu', text: 'Look at the stars. No pressure tonight.' },
+        { speaker: 'Bubu', text: 'Just quiet sky and maybe snacks later.' },
+      ],
+      hiddenMarginNote: 'Final chapter ink: Unwritten on purpose, with complete respect.',
+    },
+  ],
+  quizzes: [
+    {
+      id: 'quiz-a', code: 'QUIZ A', title: 'How Well Do You Know Duddu?', subtitle: 'An unauthorized inspection into Yash’s habits & mild disasters.', mode: 'scored', accent: 'peach',
+      questions: [
+        { id: 'qa-1', prompt: 'What does Duddu actually do at 1:30 AM before sending an important message?', options: [
+          { id: 'a1', label: 'Sends it instantly without thinking', points: 0, reaction: 'Bold of you to assume he has that level of chill.' },
+          { id: 'a2', label: 'Rewrites it 6 times and checks vocabulary words', points: 10, reaction: 'Painfully accurate. A thesaurus was definitely harmed.' },
+          { id: 'a3', label: 'Forgets his phone exists and sleeps peacefully', points: 0, reaction: 'Overthinkers do not know this peaceful lifestyle.' },
+        ]},
+        { id: 'qa-2', prompt: 'When Duddu realizes he messed up an explanation, what is his worst reflex?', options: [
+          { id: 'b1', label: 'Sending three follow up paragraphs clarifying the first one', points: 10, reaction: 'Guilty as charged. He is currently in recovery.' },
+          { id: 'b2', label: 'Moving to the mountains silently', points: 5, reaction: 'Tempting, though WiFi up there is terrible.' },
+          { id: 'b3', label: 'Blaming the weather', points: 0, reaction: 'Even Duddu knows clouds cannot take the fall for him.' },
+        ]},
+        { id: 'qa-3', prompt: 'What reliably turns Duddu from dramatic philosopher into a happy bear in 5 seconds?', options: [
+          { id: 'c1', label: 'One genuine laugh or playful roast from Bubu', points: 10, reaction: 'Instant factory reset. Works 100% of the time.' },
+          { id: 'c2', label: 'Reading tax regulations', points: 0, reaction: 'Please never test this theory.' },
+          { id: 'c3', label: 'Debugging CSS margins for 4 hours', points: 3, reaction: 'Maybe 20% happy when pixels finally align.' },
+        ]},
+      ],
+      outcomes: [
+        { id: 'qa-top', title: 'Certified Duddu Biographer', badge: 'High Accuracy', description: 'You read right through the overthinking, the late night edits, and the clumsy charm.', bearQuip: 'Duddu: "Stop knowing me so well, it is mildly intimidating."' },
+        { id: 'qa-mid', title: 'Part Time Bear Detective', badge: 'Pretty Close', description: 'You caught most of his quirks, though a few layers of mild nonsense still surprised you.', bearQuip: 'Bubu: "Still an impressive audit of his brain."' },
+        { id: 'qa-low', title: 'Blessedly Spared From All His Nonsense', badge: 'Mystery Mode', description: 'Honestly, not knowing every strange habit inside Duddu’s head might be peaceful.', bearQuip: 'Duddu: "Fair enough. Let me reintroduce myself politely."' },
+      ],
+    },
+    {
+      id: 'quiz-b', code: 'QUIZ B', title: 'The Bubu Personality Test', subtitle: 'Find out which adorable Bubu energy rules your week.', mode: 'personality', accent: 'blush',
+      questions: [
+        { id: 'qb-1', prompt: 'A surprise free evening suddenly opens up. Ideal mood?', options: [
+          { id: 'qb1-a', label: 'Chocolate shake (or cold coffee), comfortable silence, and zero alarms', archetype: 'cozy', reaction: 'Peak serenity unlocked.' },
+          { id: 'qb1-b', label: 'Spontaneous drive or outing with good music', archetype: 'spark', reaction: 'Main character breeze activated.' },
+          { id: 'qb1-c', label: 'Teasing someone mercilessly while acting innocent', archetype: 'mischief', reaction: 'Classic signature move.' },
+        ]},
+        { id: 'qb-2', prompt: 'Someone writes something overly dramatic. How do you respond?', options: [
+          { id: 'qb2-a', label: 'One calm raised eyebrow and a tiny smile', archetype: 'cozy', reaction: 'Unbothered elegance.' },
+          { id: 'qb2-b', label: 'Deliver a witty one liner that ends the speech', archetype: 'mischief', reaction: 'Precision comedy.' },
+          { id: 'qb2-c', label: 'Quietly appreciate the effort even if you won’t admit it immediately', archetype: 'dreamer', reaction: 'Soft heart detected.' },
+        ]},
+        { id: 'qb-3', prompt: 'A plate of burgers and dry Manchurian momos arrives together. First move?', options: [
+          { id: 'qb3-a', label: 'Momos first, obviously (burgers are good, momos win)', archetype: 'mischief', reaction: 'Elite taste confirmed. Momos take the crown every time.' },
+          { id: 'qb3-b', label: 'Save room for sugar free rasmalai right after', archetype: 'spark', reaction: 'Dessert priority respected.' },
+          { id: 'qb3-c', label: 'Trade both for warm homemade cooked food', archetype: 'cozy', reaction: 'Maximum comfort unlocked.' },
+        ]},
+      ],
+      outcomes: [
+        { id: 'cozy', title: 'Velvet Cloud Bubu', badge: 'Peaceful & Grounded', description: 'Calm, observant, and deeply comforting to be around. You bring quiet balance wherever you go.', bearQuip: 'Duddu: "Basically a walking comfort blanket with standards."' },
+        { id: 'mischief', title: 'Sparkling Mischief Bubu', badge: 'Quick Witted & Iconic', description: 'Sharp humor, effortless teasing, and dangerously good timing.', bearQuip: 'Duddu: "My favorite menace, respectfully."' },
+        { id: 'spark', title: 'Golden Hour Bubu', badge: 'Warm & Bright', description: 'Part spontaneous energy, part undeniable warmth. You make small outings feel like memories.', bearQuip: 'Bubu: "Obviously brings the sunshine."' },
+        { id: 'dreamer', title: 'Soft Starlight Bubu', badge: 'Thoughtful & Rare', description: 'Notices small details and values real sincerity over loud gestures.', bearQuip: 'Duddu: "Worth every hour spent coding this."' },
+      ],
+    },
+    {
+      id: 'quiz-c', code: 'QUIZ C', title: 'Our Little Compatibility Lab', subtitle: 'A strictly unscientific, mildly dramatic laboratory simulation.', mode: 'compatibility', accent: 'lavender',
+      disclaimer: 'Lab Notice: Purely humorous & fictional bear science. Not a real psychological or relationship test!',
+      questions: [
+        { id: 'qc-1', prompt: 'Hypothetical Lab Test 01: Both bears disagree on where to eat. Outcome?', options: [
+          { id: 'qc1-a', label: 'Bubu picks, Duddu pretends he secretly wanted that too', points: 30, reaction: 'Harmony Index +30%. Smart bear.' },
+          { id: 'qc1-b', label: 'Flip a coin, ignore the coin, get snacks anyway', points: 25, reaction: 'Chaotic Neutral deliciousness.' },
+          { id: 'qc1-c', label: 'Two hours of "anything is fine with me"', points: 18, reaction: 'Low blood sugar warning!' },
+        ]},
+        { id: 'qc-2', prompt: 'Lab Test 02: Road trip playlist rules?', options: [
+          { id: 'qc3-a', label: 'Bubu controls aux unconditionally', points: 35, reaction: 'Correct constitutional law.' },
+          { id: 'qc3-b', label: 'Take turns & judge each other gently', points: 30, reaction: 'Healthy banter equilibrium!' },
+          { id: 'qc3-c', label: 'Complete silence & wind noise', points: 20, reaction: 'Oddly peaceful sometimes.' },
+        ]},
+      ],
+      outcomes: [
+        { id: 'qc-high', title: '98.4% Snack & Banter Synergy', badge: 'Lab Certified (Fictional)', description: 'Fictional metrics show dangerously high Snack Synchronization and elite Cozy Potential.', bearQuip: 'Duddu: "Even the lab goggles are blushing."' },
+        { id: 'qc-mid', title: '89.2% Charming Chaos Equilibrium', badge: 'Playfully Balanced', description: 'One bear overthinks, one bear keeps things grounded, and somehow the math keeps smiling.', bearQuip: 'Bubu: "Requires dessert bribes to calibrate."' },
+        { id: 'qc-base', title: '76.0% Mystery Chemistry', badge: 'Experiment Ongoing', description: 'Unpredictable variables and zero boring days on record.', bearQuip: 'Duddu: "Still my favorite hypothesis."' },
+      ],
+    },
+    {
+      id: 'quiz-d', code: 'QUIZ D', title: 'Choose Your Adventure', subtitle: 'A tiny branching evening story where your choices shape the scene.', mode: 'branching', accent: 'cream',
+      questions: [
+        { id: 'qd-start', prompt: '5:45 PM. Light drizzle outside. What happens next?', options: [
+          { id: 'qd-1a', label: 'Head to a quiet rooftop café with fairy lights', nextNodeId: 'qd-cafe', reaction: 'Raindrops + warm mugs sound unbeatable.' },
+          { id: 'qd-1b', label: 'Stay in for a cozy blanket fort & movie marathon', nextNodeId: 'qd-fort', reaction: 'Maximum indoor comfort initiated.' },
+        ]},
+        { id: 'qd-cafe', prompt: 'At the café, a tiny stray kitten sits near your table while Duddu drops his napkin twice.', options: [
+          { id: 'qd-2a', label: 'Laugh at him and name the kitten "CEO"', nextNodeId: 'end-comedy', reaction: 'CEO approves your leadership.' },
+          { id: 'qd-2b', label: 'Order two desserts and watch the city lights blur', nextNodeId: 'end-sunset', reaction: 'Instant calm magic.' },
+        ]},
+        { id: 'qd-fort', prompt: 'Inside the blanket fort, Duddu offers to pick the movie (high risk of weird sci-fi).', options: [
+          { id: 'qd-2c', label: 'Confiscate the remote and put on a feel good comedy', nextNodeId: 'end-cozy', reaction: 'Bubu takes executive control.' },
+          { id: 'qd-2d', label: 'Let him pick, then roast the plot holes together', nextNodeId: 'end-comedy', reaction: 'Peak quality entertainment.' },
+        ]},
+      ],
+      outcomes: [
+        { id: 'end-comedy', title: 'Ending 01: Uncontrolled Laughing Fit', badge: 'Adventure Complete', description: 'Nothing went according to plan, and somehow your cheeks hurt from smiling.', bearQuip: 'Duddu: "Best kind of evening honestly."' },
+        { id: 'end-sunset', title: 'Ending 02: Golden Rain Glow', badge: 'Adventure Complete', description: 'Warm pastry, rain tapping on glass, and zero rush anywhere.', bearQuip: 'Bubu: "Save this mood in a jar."' },
+        { id: 'end-cozy', title: 'Ending 03: Supreme Comfort Alliance', badge: 'Adventure Complete', description: 'You rescued the remote and declared blanket sovereignty.', bearQuip: 'Duddu: "I accept defeat peacefully."' },
+      ],
+    },
+    {
+      id: 'quiz-e', code: 'QUIZ E', title: 'Guess What Duddu Would Do', subtitle: 'Predict Yash’s questionable instincts in weird situations.', mode: 'scored', accent: 'peach',
+      questions: [
+        { id: 'qe-1', prompt: 'Poonam sends just "Hmm." with a period. What happens inside Duddu’s head?', options: [
+          { id: 'qe1-a', label: 'Writes "Okay cool!" and moves on calmly', points: 0, reaction: 'Wrong species.' },
+          { id: 'qe1-b', label: 'Audits the last 14 days looking for clues', points: 10, reaction: 'Forensic overthinking team deployed.' },
+          { id: 'qe1-c', label: 'Throws phone into a pillow and checks 12 seconds later', points: 8, reaction: 'Deeply accurate.' },
+        ]},
+        { id: 'qe-2', prompt: 'Someone asks Duddu why he spent days designing tiny details on a website.', options: [
+          { id: 'qe3-a', label: '"Just practicing coding, nothing serious" (blushing)', points: 8, reaction: 'Terrible poker face.' },
+          { id: 'qe3-b', label: '"Because some people deserve better than a paragraph"', points: 10, reaction: '100% the honest answer.' },
+          { id: 'qe3-c', label: '"My keyboard slipped"', points: 4, reaction: 'Slipped into 5 games and 6 quizzes?!' },
+        ]},
+      ],
+      outcomes: [
+        { id: 'qe-high', title: 'Mind Reader Tier (Scarily Accurate)', badge: 'Duddu Decoder', description: 'You predicted every dramatic reaction before he even had time to deny it.', bearQuip: 'Duddu: "I have zero privacy left."' },
+        { id: 'qe-mid', title: 'Solid Behavioral Analyst', badge: 'Good Instincts', description: 'You know his heart is in the right place even when his brain takes scenic detours.', bearQuip: 'Bubu: "Scenic detours is generous."' },
+        { id: 'qe-low', title: 'Wildcard Observer', badge: 'Plot Twist', description: 'Turns out Duddu’s chaos still holds a few surprises!', bearQuip: 'Duddu: "I am mysterious!"' },
+      ],
+    },
+    {
+      id: 'quiz-f', code: 'QUIZ F', title: "Bubu's Ultimate Challenge", subtitle: 'Short riddles, sharp wordplay & playful brain teasers.', mode: 'scored', accent: 'lavender',
+      questions: [
+        { id: 'qf-1', prompt: 'Wordplay: Which word means "expressing sincere apology/regret" AND sounds fancier than "my bad"?', options: [
+          { id: 'qf2-a', label: 'Contrite', points: 10, reaction: 'Ding! Found via late night dictionary hunting.' },
+          { id: 'qf2-b', label: 'Crunchy', points: 0, reaction: 'Delicious, not quite apologetic.' },
+          { id: 'qf2-c', label: 'Bamboozled', points: 2, reaction: 'More accurate for Duddu during arguments.' },
+        ]},
+        { id: 'qf-2', prompt: 'Riddle: The more you give it to someone you value, the less pressure they feel, yet it costs nothing. What is it?', options: [
+          { id: 'qf3-a', label: 'Space & patience', points: 10, reaction: 'Bullseye. The whole point of this universe.' },
+          { id: 'qf3-b', label: 'Free WiFi', points: 4, reaction: 'Closely tied for second place!' },
+          { id: 'qf3-c', label: 'Extra homework', points: 0, reaction: 'Maximum stress!' },
+        ]},
+      ],
+      outcomes: [
+        { id: 'qf-high', title: 'Grand Champion of Word & Heart', badge: 'Perfect Brilliance', description: 'Sharp mind, zero effort needed.', bearQuip: 'Bubu: "Too easy. Bring harder riddles next time."' },
+        { id: 'qf-mid', title: 'Clever Solver', badge: 'Smooth Run', description: 'Breezed past tricky questions with style.', bearQuip: 'Duddu: "Impressive as always."' },
+        { id: 'qf-low', title: 'Chaotic Humor Enjoyer', badge: 'Playful Run', description: 'You picked the funniest answers and nobody blames you.', bearQuip: 'Bubu: "I picked chaos on purpose."' },
+      ],
+    },
+  ],
+  whoKnowsPrompts: [
+    { id: 'wk-1', category: 'Snack Diplomacy', question: 'Between a warm burger and dry Manchurian momos at 10 PM, what happens first?', dudduGuess: 'Bubu likes burgers too, but dry Manchurian momos win every single time (followed by sugar free rasmalai).', options: ['Spot on, momos win over burgers every time', 'Burger first, then momos & rasmalai', 'Homemade food beats both tonight'], wittyNote: 'Burgers are great, yet momos hold the undefeated crown.' },
+    { id: 'wk-2', category: 'Overthinking Meter', question: 'When Duddu takes 5 minutes to reply, what is he actually doing?', dudduGuess: 'Deleting a dramatic sentence and trying to sound 40% calmer.', options: ['Yes, editing his own thoughts', 'Staring at the ceiling debating life', 'Making chai to calm down'], wittyNote: 'True story: usually all three in rotation.' },
+    { id: 'wk-3', category: 'Random Vibe Check', question: 'What outing sounds least stressful after a chaotic week?', dudduGuess: 'A quiet drive with windows slightly down and zero schedule.', options: ['Yes, chill drive & music', 'Cozy café & dessert', 'Staying home in peaceful pajamas'], wittyNote: 'Zero itinerary needed, just easy company and a good playlist.' },
+    { id: 'wk-4', category: 'Teasing Protocol', question: 'Who wins 90% of playful banter rounds without raising their voice?', dudduGuess: 'Bubu, easily. Duddu gets flustered thinking of a comeback.', options: ['Bubu, undefeated champion', 'Close tie on lucky days', 'Duddu tries very hard (bless him)'], wittyNote: 'Undisputed championship belt stays with Poonam.' },
+    { id: 'wk-5', category: 'Drink Diplomacy', question: 'Cold coffee and a rich chocolate shake are both on the table. Which one does Bubu reach for first?', dudduGuess: 'She likes cold coffee too, yet chocolate shake wins almost every time.', options: ['Spot on, chocolate shake wins', 'Cold coffee mood today', 'Both, obviously'], wittyNote: 'Cold coffee is great, chocolate shake still wears the crown.' },
+    { id: 'wk-6', category: 'Focus Mode', question: 'Long spoken lecture vs. writing things down with a pen. What happens?', dudduGuess: 'Bubu prefers writing every time; long lectures are basically an instant nap button.', options: ['Spot on, lectures equal instant sleep', 'Writing keeps me awake & focused', 'Both work if coffee is nearby'], wittyNote: 'Zero long lectures on this website for a reason.' },
+  ],
+  gallery: [
+    { id: 'gal-1', category: 'Things worth remembering', caption: 'The red top picture', handwrittenNote: 'The exact smile that made me fall for you without even trying.', dateLabel: 'My Favorite', imageUrl: 'WhatsApp Image 2026-12-07 at 5.12.05 PM (3).jpeg', placeholderPose: 'holdingHeart', rotation: -2, audioCaption: 'Soft heart chime' },
+    { id: 'gal-2', category: 'Little moments', caption: 'The very first picture you sent', handwrittenNote: 'Looking sideways like that, and leaving me completely intrigued.', dateLabel: 'First Picture', imageUrl: 'WhatsApp Image 2026-12-07 at 5.12.06 PM.jpeg', placeholderPose: 'waving', rotation: 2.2 },
+    { id: 'gal-3', category: 'Funny things', caption: 'Fell asleep right on video call', handwrittenNote: 'You just drifted off peacefully right there on the call.', dateLabel: 'Sleepy Call', imageUrl: 'WhatsApp Image 2026-12-07 at 5.12.05 PM (2).jpeg', placeholderPose: 'stargazing', rotation: -1.5, audioCaption: 'Night melody' },
+    { id: 'gal-4', category: 'Random memories', caption: 'Homemade burger made by you', handwrittenNote: 'Still one of my favorite things, food made with your own hands.', dateLabel: '25 Apr 2026', imageUrl: 'WhatsApp Image 2026-12-07 at 5.12.05 PM.jpeg', placeholderPose: 'snacks', rotation: 1.8, audioCaption: 'Warm kitchen chime' },
+    { id: 'gal-5', category: 'Things worth remembering', caption: 'Little Golumolu', handwrittenNote: 'Already cute long before you started annoying me.', dateLabel: 'Throwback', imageUrl: 'WhatsApp Image 2026-12-07 at 5.12.05 PM (1).jpeg', placeholderPose: 'celebrate', rotation: -2.2 },
+    { id: 'gal-6', category: 'Things worth remembering', caption: 'The wallet with my name on it', handwrittenNote: 'A gift from you that quietly stole my whole heart.', dateLabel: 'Kept Forever', imageUrl: 'WhatsApp Image 2026-12-07 at 5.25.33 PM.jpeg', placeholderPose: 'togetherEnvelope', rotation: 1.2, audioCaption: 'Warm heart chime' },
+  ],
+  futurePlans: [
+    { id: 'plan-cafe', title: 'Meet Up & Catch Up', category: 'Simple & Real', description: 'Just meeting in person over a chocolate shake or cold coffee, talking about random things, and turning an ordinary afternoon around.', optionalLocation: 'Wherever feels easy', customNote: 'Only if and whenever you feel like hanging out.', mapX: 18, mapY: 34, icon: '☕' },
+    { id: 'plan-drive', title: 'Annoying You Gently For Life', category: 'Lifetime Subscription', description: 'Bad jokes, playful teasing, and making you roll your eyes, hopefully for a very long time.', optionalLocation: 'Wherever we are', customNote: 'You retain 100% unlimited roasting rights in return.', mapX: 44, mapY: 22, icon: '😜' },
+    { id: 'plan-movie', title: 'Watch a Movie in Theatre', category: 'Cozy Escape', description: 'Big screen, popcorn diplomacy, and whispered commentary on dramatic plot holes.', optionalLocation: 'A cozy cinema hall', customNote: 'You pick the film, Duddu handles snacks.', mapX: 74, mapY: 26, icon: '🎬' },
+    { id: 'plan-explore', title: 'Visit a Temple Together', category: 'Peace & Prayers', description: 'A calm morning visit, quiet prayers, and walking out feeling lighter side by side.', optionalLocation: 'A serene temple', customNote: 'Peaceful, unhurried, and good for the soul.', mapX: 82, mapY: 56, icon: '🛕' },
+    { id: 'plan-food', title: 'Momos, Burgers & Rasmalai', category: 'Foodie Mission', description: 'Homemade cooked food, burgers on standby, crispy dry Manchurian momos taking first place, and sugar free rasmalai.', optionalLocation: 'Home kitchen & favorite momo spot', customNote: 'Burgers are loved, momos still rule.', mapX: 30, mapY: 64, icon: '🥟' },
+    { id: 'plan-sunset', title: 'A Sunset Walk', category: 'Golden Hour', description: 'Slow pace, golden sky turning pastel pink, and easy silence.', optionalLocation: 'Park trail or lakeside', customNote: 'Just good air and zero heavy conversations required.', mapX: 56, mapY: 48, icon: '🌇' },
+    { id: 'plan-adventure', title: 'Be There Through Every Chapter', category: 'Quiet Promise', description: 'Standing gently in your corner, through ordinary Tuesdays, tough weeks, and right up to old age.', optionalLocation: 'Every season ahead', customNote: 'Even at my deathbed, still cheering for your smile.', mapX: 66, mapY: 76, icon: '🤍' },
+    { id: 'plan-fun', title: 'Ride a Ferris Wheel Together', category: 'Skyline Wish', description: 'Sitting at the top of a glowing Ferris wheel as evening lights come on, laughing at how high up we are.', optionalLocation: 'Evening fair or carnival', customNote: 'One of my favorite wishes whenever you feel up for it.', mapX: 16, mapY: 78, icon: '🎡' },
+  ],
+  surpriseGift: {
+    isCustomized: true,
+    title: 'A small gift to make Golumolu happy',
+    subtitle: 'Picked with care, zero strings attached',
+    description: 'Picked out for one simple reason, just to bring a small, genuine smile to your face on an ordinary day.',
+    personalNote: "I know words can leave a mark, and I truly wish I could undo the things I said that hurt you. More than anything, I hope we can find our way back to how easy and normal things used to feel, and if you ever feel ready to place a little bit of trust in me one more time, I promise I won't take it lightly or break it again. Take all the time you need; there's zero rush from my side.",
+    deliveryInfo: '',
+    imageUrl: '',
+  },
+  noteFromDuddu: {
+    greeting: 'Hey Poonam,',
+    paragraphs: [
+      'If you made it to this quiet corner, thank you for giving a few minutes of your day to wander through something I built with care.',
+      'Writing things well out loud has never been my smoothest skill, especially when I overthink and end up saying the clumsy version first. Putting this together took patience, late nights, and hunting down words on my own so nothing here felt borrowed or hollow.',
+      'You matter to me. The way you brighten ordinary routines, the sharp humour, and the quiet comfort you bring without even realizing it, none of that goes unnoticed. Where I fell short or made things harder instead of easier, I own that without excuses.',
+      'You do not owe me a fast reply, a decision, or reassurance because this site exists. Take all the space and time that feels right to you. Knowing you are smiling somewhere, even without telling me, is already more than enough.',
+    ],
+    closingLine: 'Take care of yourself, Bubu.',
+    signature: 'Yash (Duddu)',
+    footerReminder: 'Some people deserve more than a paragraph. So I built an entire world.',
+  },
+  easterEggs: [
+    { id: 'egg-nose', title: "Duddu's Boopable Nose", hint: 'Tap Duddu right on his little brown nose.', secretMessage: 'Boop! Duddu blushed 400% and forgot what smart sentence he was going to say.' },
+    { id: 'egg-bubu-tap', title: 'Happy Bubu Dance', hint: 'Tap Bubu three times in a row.', secretMessage: 'Bubu unlocked royal sparkle mode! Complimentary smile buff applied.' },
+    { id: 'egg-envelope', title: 'Stray Sealed Envelope', hint: 'Look for a tiny sealed envelope tucked at the bottom of the universe.', secretMessage: 'P.S. Even when quiet, you are genuinely appreciated more than words manage.' },
+    { id: 'egg-margin', title: 'Story Marginalia', hint: 'Inspect the tiny margin doodle inside the Story Corner.', secretMessage: 'Hidden Story Ink: Yash spent way too long aligning pixels so Bubu & Duddu looked cozy.' },
+    { id: 'egg-game-win', title: 'Arcade Victory Whisper', hint: 'Finish any mini-game in the Bubu & Dudu Arcade.', secretMessage: 'Bubu says your reflexes are elite. Duddu demands a polite rematch.' },
+    { id: 'egg-quiz-after', title: 'Quiz After-Credits Bear', hint: 'Complete any quiz inside The Quiz Room.', secretMessage: 'Duddu whispered: "No matter what the quiz score says, you always pass."' },
+    { id: 'egg-map-compass', title: 'Daydream Compass', hint: 'Tap the compass rose on the Future Plans world map.', secretMessage: 'All compass needles currently point vaguely toward snacks and quiet laughs.' },
+    { id: 'egg-constellation', title: 'Secret Constellation', hint: 'Play at least 3 different Arcade games to light up the bear stars.', secretMessage: 'The Cozy Bear Constellation just lit up for you!' },
+    { id: 'egg-wanderer', title: 'Official Universe Wanderer', hint: 'Visit all 7 main destinations on the Universe Dashboard.', secretMessage: 'Badge Unlocked: Official Universe Wanderer! Thank you for exploring every corner.' },
+  ],
+};
+
+const WORLD_BACKGROUNDS = [
+  { id: 'meadow', label: 'Blush Meadow', gradient: 'from-[#FDE8EE] via-[#FDF8F3] to-[#FCE5D8]' },
+  { id: 'cafe', label: 'Cozy Café', gradient: 'from-[#F7E7D9] via-[#FFFDF9] to-[#F3DFD0]' },
+  { id: 'lavender', label: 'Dreamy Room', gradient: 'from-[#EAE2F8] via-[#FDF8F3] to-[#FBE8EE]' },
+  { id: 'starry', label: 'Midnight Sky', gradient: 'from-[#16121E] via-[#241B35] to-[#1E2238]' },
+];
+
+const WORLD_DECOR_CATALOG = [
+  { type: 'bubu', label: 'Bubu Bear', emoji: '🐻‍❄️' },
+  { type: 'duddu', label: 'Duddu Bear', emoji: '🐻' },
+  { type: 'flower', label: 'Blush Tulips', emoji: '🌷' },
+  { type: 'tea', label: 'Warm Tea', emoji: '🍵' },
+  { type: 'lights', label: 'Fairy Lights', emoji: '✨' },
+  { type: 'moon', label: 'Crescent Moon', emoji: '🌙' },
+  { type: 'sofa', label: 'Cozy Cushion', emoji: '🛋️' },
+  { type: 'plant', label: 'Potted Plant', emoji: '🪴' },
+  { type: 'cake', label: 'Little Cake', emoji: '🍰' },
+  { type: 'letter', label: 'Love Note', emoji: '💌' },
+];
+
+class GentleSoundEngine {
+  constructor() { this.ctx = null; this.timer = null; this.enabled = false; }
+  ensureCtx() {
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  }
+  setEnabled(next) {
+    this.enabled = next;
+    if (next) {
+      this.ensureCtx();
+      this.playNote(523.25, 0.25, 0.045);
+      if (!this.timer) {
+        this.timer = setInterval(() => {
+          if (!this.enabled) return;
+          const notes = [392.0, 440.0, 523.25, 587.33, 659.25];
+          this.playNote(notes[Math.floor(Math.random() * notes.length)], 0.9, 0.02);
+        }, 3200);
+      }
+    } else if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+  playNote(freq = 523.25, dur = 0.22, vol = 0.04) {
+    if (!this.enabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur + 0.02);
+    } catch {}
+  }
+  playSparkle() {
+    if (!this.enabled) return;
+    this.playNote(587.33, 0.16, 0.035);
+    setTimeout(() => this.playNote(783.99, 0.2, 0.035), 75);
+    setTimeout(() => this.playNote(1046.5, 0.3, 0.03), 150);
+  }
+  playBoop() {
+    if (!this.enabled) return;
+    this.playNote(660, 0.12, 0.045);
+    setTimeout(() => this.playNote(880, 0.14, 0.04), 60);
+  }
+  playSoftError() {
+    if (!this.enabled) return;
+    this.playNote(240, 0.18, 0.035);
+  }
+}
+const soundEngine = new GentleSoundEngine();
+
+const CONTENT_KEY = 'ps_universe_standalone_content_v12';
+const PROGRESS_KEY = 'ps_universe_standalone_progress_v2';
+const DEFAULT_PROGRESS = {
+  visitedSections: [],
+  chaptersRead: [],
+  gamesPlayed: [],
+  highScores: { catchHearts: 0, memoryBestMoves: null, saveDudduMaxLevel: 1, whoKnowsPlayed: 0 },
+  quizzesCompleted: [],
+  bookmarkedPlans: [],
+  surpriseOpened: false,
+  noteRead: false,
+  discoveredEggs: [],
+  worldItems: [
+    { id: 'init-bubu', type: 'bubu', x: 34, y: 66, scale: 1, flipped: false },
+    { id: 'init-duddu', type: 'duddu', x: 64, y: 66, scale: 1, flipped: false },
+    { id: 'init-tea', type: 'tea', x: 49, y: 74, scale: 0.9, flipped: false },
+    { id: 'init-lights', type: 'lights', x: 50, y: 18, scale: 1.1, flipped: false },
+  ],
+  worldBg: 'meadow',
+};
+
+const UniverseCtx = createContext(null);
+const useUniverse = () => useContext(UniverseCtx);
+
+function UniverseProvider({ children }) {
+  const [route, setRoute] = useState(() => {
+    const h = window.location.hash.replace('#', '');
+    return h || '/';
+  });
+  const [content, setContent] = useState(() => {
+    try {
+      const raw = localStorage.getItem(CONTENT_KEY);
+      return raw ? { ...DEFAULT_CONTENT, ...JSON.parse(raw) } : DEFAULT_CONTENT;
+    } catch { return DEFAULT_CONTENT; }
+  });
+  const [progress, setProgress] = useState(() => {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      return raw ? { ...DEFAULT_PROGRESS, ...JSON.parse(raw) } : DEFAULT_PROGRESS;
+    } catch { return DEFAULT_PROGRESS; }
+  });
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [toastEgg, setToastEgg] = useState(null);
+
+  const navigate = useCallback((path) => {
+    window.location.hash = '#' + path;
+    setRoute(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => setRoute(window.location.hash.replace('#', '') || '/');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const persistProgress = useCallback((fn) => {
+    setProgress((prev) => {
+      const next = fn(prev);
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, []);
+
+  const discoverEgg = useCallback((eggId) => {
+    const egg = content.easterEggs.find((e) => e.id === eggId);
+    if (!egg) return;
+    persistProgress((prev) => {
+      if (prev.discoveredEggs.includes(eggId)) return prev;
+      soundEngine.playSparkle();
+      return { ...prev, discoveredEggs: [...prev.discoveredEggs, eggId] };
+    });
+    setToastEgg({ id: egg.id, title: egg.title, message: egg.secretMessage });
+  }, [content.easterEggs, persistProgress]);
+
+  const markSectionVisited = useCallback((slug) => {
+    persistProgress((prev) => {
+      if (prev.visitedSections.includes(slug)) return prev;
+      const nextVisited = [...prev.visitedSections, slug];
+      const all = ['story', 'arcade', 'quizzes', 'gallery', 'plans', 'surprise', 'note'];
+      let nextEggs = prev.discoveredEggs;
+      if (all.every((s) => nextVisited.includes(s)) && !nextEggs.includes('egg-wanderer')) {
+        nextEggs = [...nextEggs, 'egg-wanderer'];
+        const egg = content.easterEggs.find((e) => e.id === 'egg-wanderer');
+        if (egg) setTimeout(() => setToastEgg({ id: egg.id, title: egg.title, message: egg.secretMessage }), 500);
+      }
+      return { ...prev, visitedSections: nextVisited, discoveredEggs: nextEggs };
+    });
+  }, [persistProgress, content.easterEggs]);
+
+  const markChapterRead = useCallback((id) => {
+    persistProgress((prev) => prev.chaptersRead.includes(id) ? prev : { ...prev, chaptersRead: [...prev.chaptersRead, id] });
+  }, [persistProgress]);
+
+  const recordGamePlayed = useCallback((gameId, scoreUpdate) => {
+    persistProgress((prev) => {
+      const nextGames = prev.gamesPlayed.includes(gameId) ? prev.gamesPlayed : [...prev.gamesPlayed, gameId];
+      let nextEggs = prev.discoveredEggs;
+      if (!nextEggs.includes('egg-game-win')) {
+        nextEggs = [...nextEggs, 'egg-game-win'];
+        const egg = content.easterEggs.find((e) => e.id === 'egg-game-win');
+        if (egg) setTimeout(() => setToastEgg({ id: egg.id, title: egg.title, message: egg.secretMessage }), 350);
+      } else if (nextGames.length >= 3 && !nextEggs.includes('egg-constellation')) {
+        nextEggs = [...nextEggs, 'egg-constellation'];
+        const egg = content.easterEggs.find((e) => e.id === 'egg-constellation');
+        if (egg) setTimeout(() => setToastEgg({ id: egg.id, title: egg.title, message: egg.secretMessage }), 450);
+      }
+      return { ...prev, gamesPlayed: nextGames, highScores: { ...prev.highScores, ...(scoreUpdate || {}) }, discoveredEggs: nextEggs };
+    });
+  }, [persistProgress, content.easterEggs]);
+
+  const recordQuizCompleted = useCallback((quizId) => {
+    persistProgress((prev) => {
+      const nextQuizzes = prev.quizzesCompleted.includes(quizId) ? prev.quizzesCompleted : [...prev.quizzesCompleted, quizId];
+      let nextEggs = prev.discoveredEggs;
+      if (!nextEggs.includes('egg-quiz-after')) {
+        nextEggs = [...nextEggs, 'egg-quiz-after'];
+        const egg = content.easterEggs.find((e) => e.id === 'egg-quiz-after');
+        if (egg) setTimeout(() => setToastEgg({ id: egg.id, title: egg.title, message: egg.secretMessage }), 400);
+      }
+      return { ...prev, quizzesCompleted: nextQuizzes, discoveredEggs: nextEggs };
+    });
+  }, [persistProgress, content.easterEggs]);
+
+  const togglePlanBookmark = useCallback((planId) => {
+    persistProgress((prev) => ({
+      ...prev,
+      bookmarkedPlans: prev.bookmarkedPlans.includes(planId)
+        ? prev.bookmarkedPlans.filter((x) => x !== planId)
+        : [...prev.bookmarkedPlans, planId],
+    }));
+  }, [persistProgress]);
+
+  const toggleSound = () => {
+    setSoundEnabled((s) => {
+      const n = !s;
+      soundEngine.setEnabled(n);
+      return n;
+    });
+  };
+
+  const updateContent = (next) => {
+    setContent(next);
+    try { localStorage.setItem(CONTENT_KEY, JSON.stringify(next)); } catch {}
+  };
+
+  const resetContent = () => {
+    localStorage.removeItem(CONTENT_KEY);
+    setContent(DEFAULT_CONTENT);
+  };
+
+  return (
+    <UniverseCtx.Provider value={{
+      route, navigate, content, progress, soundEnabled, toggleSound,
+      toastEgg, dismissToastEgg: () => setToastEgg(null),
+      discoverEgg, markSectionVisited, markChapterRead, recordGamePlayed,
+      recordQuizCompleted, togglePlanBookmark,
+      markSurpriseOpened: () => persistProgress((p) => ({ ...p, surpriseOpened: true })),
+      markNoteRead: () => persistProgress((p) => ({ ...p, noteRead: true })),
+      updateWorldState: (worldBg, worldItems) => persistProgress((p) => ({ ...p, worldBg, worldItems })),
+      updateContent, resetContent,
+    }}>
+      {children}
+    </UniverseCtx.Provider>
+  );
+}
+
+function BubuDuduArt({ pose = 'togetherEnvelope', className = 'w-64 h-48', interactive = true }) {
+  const { discoverEgg } = useUniverse();
+  const [booped, setBooped] = useState(false);
+  const [taps, setTaps] = useState(0);
+  const [sparkling, setSparkling] = useState(false);
+  const isDark = pose === 'stargazing';
+  const outline = '#3B261D';
+
+  return (
+    <div className={`relative inline-flex flex-col items-center justify-center select-none ${className}`}>
+      <svg viewBox="0 0 340 230" className="w-full h-full overflow-visible drop-shadow-sm" fill="none">
+        <ellipse cx="170" cy="208" rx="124" ry="11" fill={isDark ? '#0B0912' : '#E7D6CE'} opacity={isDark ? 0.65 : 0.55} />
+        {isDark && (
+          <g>
+            <circle cx="52" cy="36" r="2.2" fill="#FFF2B2" />
+            <circle cx="115" cy="24" r="1.8" fill="#EAE2F8" />
+            <circle cx="242" cy="28" r="2.5" fill="#FFF2B2" />
+            <circle cx="295" cy="48" r="2" fill="#F4BACB" />
+          </g>
+        )}
+        {pose === 'overthinking' && (
+          <g>
+            <circle cx="255" cy="68" r="4" fill="#E8D8D0" />
+            <circle cx="268" cy="54" r="6" fill="#E8D8D0" />
+            <rect x="235" y="16" width="88" height="34" rx="17" fill="#FFFDF9" stroke={outline} strokeWidth="2" />
+            <text x="279" y="37" textAnchor="middle" fill={outline} fontSize="11" fontFamily="monospace">hmm...?!</text>
+          </g>
+        )}
+        {(pose === 'celebrate' || sparkling) && (
+          <g>
+            <circle cx="56" cy="40" r="4.5" fill="#F4BACB" />
+            <circle cx="284" cy="42" r="4.5" fill="#C3B1E1" />
+            <path d="M170 20 L173 29 L182 32 L173 35 L170 44 L167 35 L158 32 L167 29 Z" fill="#F4BE9E" />
+          </g>
+        )}
+
+        {/* DUDU (Caramel Brown Bear = Yash) */}
+        <g transform={pose === 'celebrate' ? 'translate(168, 56)' : 'translate(170, 50)'}>
+          <circle cx="30" cy="28" r="12" fill="#C69774" stroke={outline} strokeWidth="2.8" />
+          <circle cx="30" cy="28" r="6" fill="#9E6E4E" />
+          <circle cx="90" cy="28" r="12" fill="#C69774" stroke={outline} strokeWidth="2.8" />
+          <circle cx="90" cy="28" r="6" fill="#9E6E4E" />
+          <path d="M26 116 C22 146 38 156 60 156 C82 156 98 146 94 116 C92 96 28 96 26 116 Z" fill="#C69774" stroke={outline} strokeWidth="2.8" />
+          <ellipse cx="42" cy="153" rx="11" ry="6.5" fill="#C69774" stroke={outline} strokeWidth="2.5" />
+          <ellipse cx="78" cy="153" rx="11" ry="6.5" fill="#C69774" stroke={outline} strokeWidth="2.5" />
+          <ellipse cx="60" cy="65" rx="46" ry="40" fill="#C69774" stroke={outline} strokeWidth="2.8" />
+          <ellipse cx="32" cy="75" rx="9" ry="6.5" fill="#F4A59B" opacity={booped ? 0.95 : 0.72} />
+          <ellipse cx="88" cy="75" rx="9" ry="6.5" fill="#F4A59B" opacity={booped ? 0.95 : 0.72} />
+          {pose === 'celebrate' ? (
+            <>
+              <path d="M38 60 L47 64 L38 68" stroke={outline} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M82 60 L73 64 L82 68" stroke={outline} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          ) : pose === 'apology' || pose === 'overthinking' ? (
+            <>
+              <circle cx="43" cy="64" r="4.5" fill={outline} />
+              <circle cx="41.5" cy="62.5" r="1.6" fill="#FFFFFF" />
+              <circle cx="77" cy="64" r="4.5" fill={outline} />
+              <circle cx="75.5" cy="62.5" r="1.6" fill="#FFFFFF" />
+              <path d="M36 53 L47 56" stroke={outline} strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M84 53 L73 56" stroke={outline} strokeWidth="2.4" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <circle cx="43" cy="64" r="4.2" fill={outline} />
+              <circle cx="77" cy="64" r="4.2" fill={outline} />
+            </>
+          )}
+          <path d="M53 72 Q56.5 76 60 72 Q63.5 76 67 72" stroke={outline} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          <g className={interactive ? 'cursor-pointer' : ''} onClick={(e) => {
+            if (!interactive) return;
+            e.stopPropagation();
+            soundEngine.playBoop();
+            setBooped(true);
+            discoverEgg('egg-nose');
+            setTimeout(() => setBooped(false), 1600);
+          }}>
+            <circle cx="60" cy="68" r="12" fill="transparent" />
+            <ellipse cx="60" cy="68" rx="4" ry="2.8" fill={booped ? '#D96B8A' : outline} />
+          </g>
+        </g>
+
+        {/* BUBU (White Bear with Dark Brown Ears & Neck Bow = Poonam) */}
+        <g
+          transform={pose === 'peeking' ? 'translate(54, 70)' : 'translate(46, 52)'}
+          className={interactive ? 'cursor-pointer' : ''}
+          onClick={(e) => {
+            if (!interactive) return;
+            e.stopPropagation();
+            const n = taps + 1;
+            setTaps(n);
+            if (n >= 3) {
+              soundEngine.playSparkle();
+              setSparkling(true);
+              setTaps(0);
+              discoverEgg('egg-bubu-tap');
+              setTimeout(() => setSparkling(false), 2400);
+            }
+          }}
+        >
+          <circle cx="29" cy="27" r="12.5" fill={outline} />
+          <circle cx="91" cy="27" r="12.5" fill={outline} />
+          <path d="M28 114 C24 144 38 153 60 153 C82 153 96 144 92 114 C90 95 30 95 28 114 Z" fill="#FFFFFF" stroke={outline} strokeWidth="2.8" />
+          <ellipse cx="43" cy="150" rx="11" ry="6.5" fill="#FFFFFF" stroke={outline} strokeWidth="2.5" />
+          <ellipse cx="77" cy="150" rx="11" ry="6.5" fill="#FFFFFF" stroke={outline} strokeWidth="2.5" />
+          <path d="M40 98 Q60 106 80 98" stroke={outline} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          <path d="M60 103 L50 97 L50 109 Z" fill={outline} />
+          <path d="M60 103 L70 97 L70 109 Z" fill={outline} />
+          <ellipse cx="60" cy="64" rx="45" ry="39" fill="#FFFFFF" stroke={outline} strokeWidth="2.8" />
+          {sparkling && <path d="M44 24 L50 12 L60 20 L70 12 L76 24 Z" fill="#F7C97E" stroke={outline} strokeWidth="2" />}
+          <ellipse cx="31" cy="73" rx="9" ry="6.5" fill="#F7B2C2" opacity="0.85" />
+          <ellipse cx="89" cy="73" rx="9" ry="6.5" fill="#F7B2C2" opacity="0.85" />
+          {pose === 'celebrate' || pose === 'snacks' || pose === 'holdingHeart' ? (
+            <>
+              <path d="M38 59 L47 63 L38 67" stroke={outline} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M82 59 L73 63 L82 67" stroke={outline} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          ) : (
+            <>
+              <circle cx="43" cy="63" r="4.5" fill={outline} />
+              <circle cx="41.5" cy="61.5" r="1.5" fill="#FFFFFF" />
+              <circle cx="77" cy="63" r="4.5" fill={outline} />
+              <circle cx="75.5" cy="61.5" r="1.5" fill="#FFFFFF" />
+            </>
+          )}
+          {pose === 'celebrate' ? (
+            <path d="M54 70 Q60 82 66 70 Z" fill="#E57A97" stroke={outline} strokeWidth="2" />
+          ) : (
+            <path d="M53 71 Q56.5 75 60 71 Q63.5 75 67 71" stroke={outline} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          )}
+          {pose === 'waving' && <path d="M26 105 Q10 86 18 72" stroke="#FFFFFF" strokeWidth="12" strokeLinecap="round" />}
+        </g>
+
+        {pose === 'togetherEnvelope' && (
+          <g transform="translate(148, 126)">
+            <rect x="0" y="0" width="46" height="32" rx="5" fill="#FFFDF9" stroke={outline} strokeWidth="2.4" />
+            <path d="M2 2 L23 18 L44 2" stroke="#D96B8A" strokeWidth="2.2" fill="none" />
+            <circle cx="23" cy="17" r="4.5" fill="#D96B8A" />
+          </g>
+        )}
+        {(pose === 'holdingHeart' || pose === 'apology') && (
+          <g transform="translate(152, 118)">
+            <path d="M18 8 C13 -1 0 1 0 13 C0 24 18 35 18 35 C18 35 36 24 36 13 C36 1 23 -1 18 8 Z" fill="#E57A97" stroke={outline} strokeWidth="2" />
+          </g>
+        )}
+        {pose === 'snacks' && (
+          <g transform="translate(152, 134)">
+            <rect x="4" y="14" width="28" height="36" rx="6" fill="#F6DFC9" stroke={outline} strokeWidth="2" />
+            <line x1="12" y1="14" x2="7" y2="-4" stroke="#E57A97" strokeWidth="3" strokeLinecap="round" />
+            <line x1="24" y1="14" x2="29" y2="-4" stroke="#A695D4" strokeWidth="3" strokeLinecap="round" />
+          </g>
+        )}
+        {pose === 'adventuring' && (
+          <g transform="translate(150, 128)">
+            <circle cx="20" cy="20" r="14" fill="#FFFDF9" stroke={outline} strokeWidth="2.2" />
+            <path d="M20 9 L24 20 L20 31 L16 20 Z" fill="#D96B8A" />
+          </g>
+        )}
+      </svg>
+      {booped && <span className="absolute -top-2 right-4 px-2.5 py-0.5 rounded-full bg-blush border border-roseAccent/30 text-xs font-handwriting font-bold text-cocoaDark animate-bounce">*boop!* 🐾</span>}
+      {sparkling && <span className="absolute -top-2 left-4 px-2.5 py-0.5 rounded-full bg-lavender border border-lavenderDeep text-xs font-handwriting font-bold text-cocoaDark animate-bounce">sparkle Bubu! ✨</span>}
+    </div>
+  );
+}
+
+function AmbientParticles({ dark }) {
+  const dots = [
+    { l: '8%', t: '18%', s: 6 }, { l: '22%', t: '72%', s: 8 }, { l: '38%', t: '26%', s: 5 },
+    { l: '55%', t: '14%', s: 7 }, { l: '70%', t: '66%', s: 6 }, { l: '84%', t: '24%', s: 8 },
+    { l: '90%', t: '78%', s: 5 }, { l: '44%', t: '85%', s: 6 },
+  ];
+  return (
+    <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+      <div className={`absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl opacity-45 ${dark ? 'bg-purple-900/30' : 'bg-blush/60'}`} />
+      <div className={`absolute top-1/3 -right-24 w-80 h-80 rounded-full blur-3xl opacity-40 ${dark ? 'bg-rose-900/20' : 'bg-lavender/65'}`} />
+      <div className={`absolute -bottom-24 left-1/4 w-96 h-96 rounded-full blur-3xl opacity-35 ${dark ? 'bg-indigo-950/30' : 'bg-peach/65'}`} />
+      {dots.map((d, i) => (
+        <div key={i} style={{ left: d.l, top: d.t, width: d.s, height: d.s, animationDelay: `${i * 0.4}s` }}
+          className={`absolute rounded-full animate-float-slow opacity-50 ${dark ? 'bg-amber-200/50' : 'bg-roseAccent/40'}`} />
+      ))}
+    </div>
+  );
+}
+
+function ExitModal() {
+  const [open, setOpen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-white/85 hover:bg-white text-cocoa border border-cocoa/15 shadow-sm">
+        🚪 <span className="hidden sm:inline">Step Out</span>
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-50 bg-cocoaDark/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-3xl bg-ivory p-6 sm:p-8 shadow-card border border-blushDeep/40 text-center space-y-4 relative">
+            <button onClick={() => { setOpen(false); setPaused(false); }} className="absolute top-4 right-4 text-cocoa/60 hover:text-cocoaDark">✕</button>
+            {!paused ? (
+              <>
+                <div className="text-3xl">✨</div>
+                <h3 className="font-serif text-2xl font-semibold text-cocoaDark">Need a breather, Poonam?</h3>
+                <p className="text-sm text-cocoa leading-relaxed">Zero expectation to finish anything here. You can close this tab anytime or return whenever you feel like it.</p>
+                <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                  <button onClick={() => setPaused(true)} className="flex-1 px-4 py-2.5 rounded-full bg-blush text-cocoaDark text-sm font-medium">Yes, pause for today</button>
+                  <button onClick={() => setOpen(false)} className="flex-1 px-4 py-2.5 rounded-full bg-cocoaDark text-ivory text-sm font-medium">Keep exploring</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3 className="font-serif text-2xl text-cocoaDark">Take good care of yourself today.</h3>
+                <p className="text-sm text-cocoa">This quiet corner stays right here with zero timers and zero complaints.</p>
+                <button onClick={() => { setPaused(false); setOpen(false); }} className="px-5 py-2 rounded-full border border-cocoa/20 text-xs font-mono text-cocoa">Return anytime</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function EasterEggDrawer() {
+  const { content, progress, toastEgg, dismissToastEgg } = useUniverse();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {toastEgg && (
+        <div className="fixed bottom-20 right-4 sm:right-6 z-50 max-w-xs w-[calc(100vw-2rem)] rounded-2xl bg-ivory border-2 border-lavenderDeep shadow-card p-4 animate-bounce">
+          <div className="flex justify-between items-center text-xs font-mono text-roseAccent font-bold">
+            <span>✨ Secret Found!</span>
+            <button onClick={dismissToastEgg}>✕</button>
+          </div>
+          <p className="font-serif font-semibold text-sm text-cocoaDark mt-1">{toastEgg.title}</p>
+          <p className="text-xs text-cocoa mt-1">{toastEgg.message}</p>
+        </div>
+      )}
+      <button onClick={() => setOpen(true)} style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }} className="fixed right-4 sm:right-6 z-40 px-4 py-2 rounded-full bg-ivory/95 border border-lavenderDeep/60 shadow-card text-xs font-mono text-cocoaDark hover:scale-105 transition-transform">
+        ✨ Secrets {progress.discoveredEggs.length}/{content.easterEggs.length}
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-50 bg-cocoaDark/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full sm:max-w-lg max-h-[82vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-ivory p-6 shadow-card space-y-3">
+            <div className="flex items-center justify-between border-b border-cocoa/10 pb-3">
+              <div>
+                <h3 className="font-serif text-xl font-semibold text-cocoaDark">Hidden Secrets ({progress.discoveredEggs.length}/{content.easterEggs.length})</h3>
+                <p className="text-xs text-cocoa">Purely optional surprises tucked around the universe.</p>
+              </div>
+              <button onClick={() => setOpen(false)} className="text-cocoa p-1">✕</button>
+            </div>
+            {content.easterEggs.map((egg) => {
+              const found = progress.discoveredEggs.includes(egg.id);
+              return (
+                <div key={egg.id} className={`p-3.5 rounded-2xl border ${found ? 'bg-blush/40 border-roseAccent/30' : 'bg-cream/80 border-cocoa/10'}`}>
+                  <div className="text-sm font-semibold text-cocoaDark">{found ? '🔓' : '🔒'} {egg.title}</div>
+                  <p className="text-xs text-cocoa mt-1">{found ? egg.secretMessage : `Hint: ${egg.hint}`}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function UniverseShell({ children, backPath = '/universe', backLabel = 'Universe', dark = false }) {
+  const { navigate, soundEnabled, toggleSound, discoverEgg, progress } = useUniverse();
+  return (
+    <div className={`min-h-[100dvh] relative flex flex-col paper-grain transition-colors duration-500 overflow-x-hidden ${dark ? 'bg-nightSky text-ivory' : 'bg-cream text-cocoaDark'}`}>
+      <AmbientParticles dark={dark} />
+      <header className={`sticky top-0 z-30 backdrop-blur-md border-b px-3.5 sm:px-6 h-16 flex items-center justify-between gap-3 ${dark ? 'bg-nightSky/80 border-white/10 text-ivory' : 'bg-ivory/80 border-cocoa/10 text-cocoaDark'}`}>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          {backPath && (
+            <button onClick={() => navigate(backPath)} className={`px-3 py-1.5 rounded-full text-xs font-medium border ${dark ? 'bg-white/10 border-white/15 text-ivory' : 'bg-cream border-cocoa/15 text-cocoaDark hover:bg-blush/50'}`}>
+              ← {backLabel}
+            </button>
+          )}
+          <button onClick={() => navigate('/universe')} className="font-serif font-semibold text-base sm:text-lg truncate">
+            P.S. <span className="font-normal opacity-65 text-xs sm:text-sm">For Poonam</span>
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          {progress.discoveredEggs.includes('egg-constellation') && (
+            <span className="hidden md:inline-flex px-2.5 py-1 rounded-full bg-lavender/80 text-cocoaDark text-[11px] font-mono">✨ Constellation Lit</span>
+          )}
+          <button onClick={toggleSound} className={`px-3 py-1.5 rounded-full text-xs font-medium border ${soundEnabled ? 'bg-blush text-cocoaDark border-roseAccent/40' : dark ? 'bg-white/10 border-white/15 text-ivory/80' : 'bg-white/80 border-cocoa/15 text-cocoa'}`}>
+            {soundEnabled ? '🔊 Sound On' : '🔇 Sound Off'}
+          </button>
+          <button onClick={() => navigate('/admin')} className={`px-2.5 py-1.5 rounded-full border text-xs ${dark ? 'bg-white/10 border-white/15 text-ivory/80' : 'bg-white/80 border-cocoa/15 text-cocoa'}`} title="Yash Admin Studio">⚙️</button>
+          <ExitModal />
+        </div>
+      </header>
+      <main className="relative z-10 flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-9">{children}</main>
+      <footer className={`relative z-10 py-6 px-4 text-center text-xs border-t flex flex-col sm:flex-row items-center justify-center gap-3 ${dark ? 'border-white/10 text-ivory/60' : 'border-cocoa/10 text-cocoa/70'}`}>
+        <span>A tiny universe built by Duddu (Yash Saini), for Bubu (Poonam).</span>
+        <button onClick={() => discoverEgg('egg-envelope')} className="px-2.5 py-0.5 rounded-full bg-blush/50 hover:bg-blush text-cocoaDark font-handwriting text-sm">✉️ P.S.</button>
+      </footer>
+      <EasterEggDrawer />
+    </div>
+  );
+}
+
+function GrandEntrance() {
+  const { content, navigate, soundEnabled, toggleSound, discoverEgg } = useUniverse();
+  const [stage, setStage] = useState(0);
+  const [envOpen, setEnvOpen] = useState(false);
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setStage(1), 450);
+    const t2 = setTimeout(() => setStage(2), 1300);
+    const t3 = setTimeout(() => setStage(3), 2100);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, []);
+
+  const enterUniverse = () => {
+    setEnvOpen(true);
+    setTimeout(() => navigate('/universe'), 600);
+  };
+
+  return (
+    <div className="min-h-[100dvh] relative bg-cream paper-grain flex flex-col justify-between overflow-x-hidden px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+      <AmbientParticles />
+      <div className="relative z-20 max-w-5xl w-full mx-auto flex items-center justify-between">
+        <button onClick={toggleSound} className="px-3 py-1.5 rounded-full text-xs font-medium bg-ivory/90 border border-cocoa/15 text-cocoa shadow-sm">
+          {soundEnabled ? '🔊 Sound On' : '🔇 Sound Off (Default)'}
+        </button>
+        <div className="flex items-center gap-2">
+          {stage < 3 && (
+            <button onClick={() => setStage(3)} className="px-3 py-1.5 rounded-full text-xs font-mono bg-ivory/90 border border-cocoa/15 text-cocoa">
+              ⏩ Skip animation
+            </button>
+          )}
+          <ExitModal />
+        </div>
+      </div>
+
+      <div className="relative z-10 max-w-2xl w-full mx-auto my-auto flex flex-col items-center text-center py-8 space-y-5">
+        <div className="flex flex-col items-center">
+          <BubuDuduArt pose={envOpen ? 'celebrate' : 'togetherEnvelope'} className="w-64 h-44 sm:w-80 sm:h-52" />
+          <button onClick={() => setEnvOpen((v) => !v)} className="mt-1 px-3 py-1 rounded-full bg-ivory/90 border border-blushDeep/50 text-[11px] font-mono text-cocoa hover:bg-blush/50 shadow-sm">
+            💌 {envOpen ? 'Envelope opened!' : 'Tap to peek at Duddu’s envelope'}
+          </button>
+        </div>
+        {envOpen && (
+          <div className="max-w-md rounded-2xl bg-ivory border border-blushDeep/50 px-5 py-3 shadow-soft font-handwriting text-2xl text-cocoaDark animate-fade-slide">
+            "No pressure. Just smile if you feel like it, and wander at your own pace."
+          </div>
+        )}
+        <div className="space-y-3 min-h-[145px]">
+          {stage >= 1 && <p className="text-sm sm:text-base font-mono uppercase tracking-[0.18em] text-roseAccent animate-fade-slide">{content.entrance.line1}</p>}
+          {stage >= 2 && <h1 className="font-serif text-4xl sm:text-6xl font-semibold tracking-tight text-cocoaDark animate-fade-slide">{content.entrance.line2}</h1>}
+          {stage >= 3 && <p className="font-handwriting text-2xl sm:text-3xl text-cocoa pt-1 animate-fade-slide">{content.entrance.line3}</p>}
+        </div>
+        {stage >= 3 && (
+          <div className="flex flex-col items-center gap-3 pt-2 animate-fade-slide">
+            <button onClick={enterUniverse} className="px-8 py-4 rounded-full bg-cocoaDark hover:bg-cocoa text-ivory font-medium text-base shadow-card transition-transform hover:scale-[1.03] active:scale-[0.98]">
+              {content.entrance.ctaLabel}
+            </button>
+            <span className="text-[11px] font-mono text-softGrey">P.S. For Poonam, Obviously. • No forced answers or timers</span>
+          </div>
+        )}
+      </div>
+
+      <div className="relative z-10 text-center">
+        <button onClick={() => discoverEgg('egg-envelope')} className="text-xs font-mono text-softGrey hover:text-roseAccent">
+          ✉️ tucked gently into the corner
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MainUniverse() {
+  const { content, progress, navigate, markSectionVisited, discoverEgg } = useUniverse();
+  const [banterIdx, setBanterIdx] = useState(0);
+
+  useEffect(() => { markSectionVisited('universe'); }, [markSectionVisited]);
+
+  const banter = content.banterList[banterIdx % content.banterList.length];
+  const destinations = [
+    { slug: 'story', path: '/story', title: 'The Story Corner', sub: '7 honest, bite sized chapters, zero wall of text.', badge: `${progress.chaptersRead.length}/${content.storyChapters.length} read`, pose: 'apology', cls: 'bg-blush/55 border-blushDeep/50', icon: '📖' },
+    { slug: 'arcade', path: '/arcade', title: 'Bubu & Dudu Arcade', sub: '5 real playable mini-games: catch hearts, maze rescue, decorator & more.', badge: `${progress.gamesPlayed.length}/5 played`, pose: 'celebrate', cls: 'bg-peach/65 border-peachDeep/50', icon: '🎮' },
+    { slug: 'quizzes', path: '/quizzes', title: 'The Quiz Room', sub: '6 interactive quizzes, compatibility lab & choose-your-adventure.', badge: `${progress.quizzesCompleted.length}/${content.quizzes.length} done`, pose: 'overthinking', cls: 'bg-lavender/65 border-lavenderDeep/50', icon: '🧩' },
+    { slug: 'gallery', path: '/gallery', title: 'Little Things Gallery', sub: 'Scrapbook polaroids, warm memories & expandable previews.', badge: `${content.gallery.length} polaroids`, pose: 'holdingHeart', cls: 'bg-ivory border-cocoa/15', icon: '📸' },
+    { slug: 'plans', path: '/plans', title: 'Future Plans', sub: 'An illustrated daydream map of lighthearted possibilities.', badge: `${progress.bookmarkedPlans.length} starred`, pose: 'adventuring', cls: 'bg-peach/45 border-peachDeep/40', icon: '🗺️' },
+    { slug: 'surprise', path: '/surprise', title: 'The Surprise Box', sub: 'Untie the ribbon and uncover what is tucked inside.', badge: progress.surpriseOpened ? 'Opened ✨' : 'Wrapped', pose: 'peeking', cls: 'bg-blush/70 border-roseAccent/35', icon: '🎁' },
+    { slug: 'note', path: '/note', title: 'A Note From Duddu', sub: 'Textured stationery, quiet honesty, and zero pressure.', badge: progress.noteRead ? 'Read gently' : 'Waiting', pose: 'stargazing', cls: 'bg-nightSky text-ivory border-white/10', icon: '✉️', isDark: true },
+  ];
+
+  return (
+    <UniverseShell backPath="/" backLabel="Entrance">
+      <div className="space-y-8">
+        <div className="text-center max-w-2xl mx-auto space-y-3 pt-2">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blush/75 border border-roseAccent/25 text-xs font-mono text-cocoaDark">
+            ✨ {content.meta.subtitle}
+          </div>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-cocoaDark">{content.meta.title}</h1>
+          <p className="text-sm sm:text-base text-cocoa">Pick any corner below. Play a game, take a silly quiz, read a chapter, or boop Duddu’s nose.</p>
+        </div>
+
+        <div className="rounded-3xl glass-card shadow-soft p-5 sm:p-6 flex flex-col md:flex-row items-center gap-5">
+          <BubuDuduArt pose="snacks" className="w-48 h-36 sm:w-56 sm:h-40 shrink-0" />
+          <div className="flex-1 w-full space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono uppercase tracking-wider text-roseAccent font-semibold">💬 Live Bear Banter</span>
+              <button onClick={() => setBanterIdx((i) => (i + 1) % content.banterList.length)} className="px-3 py-1.5 rounded-full bg-blush/70 hover:bg-blush text-xs font-medium text-cocoaDark">
+                ↻ Another conversation
+              </button>
+            </div>
+            <div className="space-y-2">
+              {banter.lines.map((line, i) => (
+                <div key={i} className={`flex items-start gap-2.5 p-2.5 rounded-2xl text-sm ${line.speaker === 'Duddu' ? 'bg-peach/55 border border-peachDeep/30' : 'bg-white border border-cocoa/10'}`}>
+                  <span className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/80 text-duduBrown shrink-0">{line.speaker}</span>
+                  <p>{line.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {destinations.map((d, idx) => {
+            const visited = progress.visitedSections.includes(d.slug);
+            return (
+              <button key={d.slug} onClick={() => navigate(d.path)}
+                className={`text-left group rounded-3xl border p-5 sm:p-6 shadow-soft hover:shadow-card transition-all duration-300 hover:-translate-y-1 ${d.cls} ${idx === 6 ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <span className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shadow-sm ${d.isDark ? 'bg-white/15' : 'bg-white'}`}>{d.icon}</span>
+                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-mono ${d.isDark ? 'bg-white/10 text-blush' : 'bg-white/85 text-cocoa border border-cocoa/10'}`}>
+                    {visited ? `✓ ${d.badge}` : d.badge}
+                  </span>
+                </div>
+                <div className={`mt-4 flex ${idx === 6 ? 'flex-col md:flex-row md:items-center gap-6' : 'flex-col gap-3'}`}>
+                  <div className="flex-1 space-y-1.5">
+                    <h2 className={`font-serif text-xl sm:text-2xl font-semibold ${d.isDark ? 'text-ivory' : 'text-cocoaDark'}`}>{d.title}</h2>
+                    <p className={`text-sm leading-relaxed ${d.isDark ? 'text-ivory/80' : 'text-cocoa'}`}>{d.sub}</p>
+                    <span className={`inline-block pt-2 text-xs font-mono font-semibold group-hover:translate-x-1 transition-transform ${d.isDark ? 'text-blush' : 'text-roseAccent'}`}>Explore corner →</span>
+                  </div>
+                  <div className={`${idx === 6 ? 'w-56 h-36 mx-auto' : 'w-full h-32'} pointer-events-none`}>
+                    <BubuDuduArt pose={d.pose} interactive={false} className="w-full h-full" />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="text-center">
+          <p className="font-handwriting text-2xl text-cocoa">"{content.noteFromDuddu.footerReminder}"</p>
+          <button onClick={() => discoverEgg('egg-nose')} className="mt-1 text-[11px] font-mono text-softGrey hover:text-roseAccent">
+            Tip: Try booping Duddu’s nose or tapping Bubu 3 times anywhere you see them.
+          </button>
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+function StoryCorner() {
+  const { content, progress, navigate, markSectionVisited, markChapterRead, discoverEgg } = useUniverse();
+  const chapters = content.storyChapters;
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [showNote, setShowNote] = useState(false);
+  const chapter = chapters[activeIdx] || chapters[0];
+
+  useEffect(() => { markSectionVisited('story'); }, [markSectionVisited]);
+  useEffect(() => { if (chapter) { markChapterRead(chapter.id); setShowNote(false); } }, [chapter, markChapterRead]);
+
+  return (
+    <UniverseShell>
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-blush text-roseAccent text-xs font-mono font-semibold">
+            🪶 The Story Corner • {progress.chaptersRead.length}/{chapters.length} read
+          </span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-cocoaDark">Seven Short Chapters, Zero Cliché Essays</h1>
+          <p className="text-sm text-cocoa">Short reads only, zero lectures (promise not to put you to sleep).</p>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {chapters.map((ch, idx) => (
+            <button key={ch.id} onClick={() => setActiveIdx(idx)}
+              className={`shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${idx === activeIdx ? 'bg-cocoaDark text-ivory border-cocoaDark shadow-soft' : 'bg-ivory/90 text-cocoaDark border-cocoa/15 hover:bg-blush/40'}`}>
+              <div className="text-[10px] font-mono opacity-75">CH {ch.number} {progress.chaptersRead.includes(ch.id) ? '✓' : ''}</div>
+              <p className="text-xs sm:text-sm font-medium whitespace-nowrap">{ch.title}</p>
+            </button>
+          ))}
+        </div>
+
+        <div key={chapter.id} className="rounded-3xl bg-ivory border border-cocoa/15 shadow-card p-5 sm:p-8 space-y-6 animate-fade-slide">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cocoa/10 pb-5">
+            <div className="space-y-1">
+              <span className="text-xs font-mono uppercase tracking-widest text-roseAccent">Chapter {chapter.number} • Mood: {chapter.mood}</span>
+              <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-cocoaDark">{chapter.title}</h2>
+              <p className="font-handwriting text-2xl text-cocoa">{chapter.subtitle}</p>
+            </div>
+            <BubuDuduArt pose={chapter.pose} className="w-56 h-40 mx-auto md:mx-0" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {chapter.cards.map((card, i) => (
+              <div key={i} className="rounded-2xl bg-cream/90 border border-cocoa/10 p-5 space-y-2">
+                <h3 className="font-serif text-lg font-semibold text-cocoaDark">{card.heading}</h3>
+                <p className="text-sm text-cocoa leading-relaxed">{card.body}</p>
+                {card.editableHint && <p className="text-[11px] font-mono text-softGrey italic">{card.editableHint}</p>}
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl bg-blush/35 border border-blushDeep/40 p-4 space-y-2">
+            {chapter.dialogue.map((d, i) => (
+              <div key={i} className="flex items-start gap-2.5 text-sm">
+                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-duduBrown shrink-0">{d.speaker}</span>
+                <p className="text-cocoaDark italic">"{d.text}"</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button onClick={() => { setShowNote((v) => !v); discoverEgg('egg-margin'); }} className="px-3.5 py-1.5 rounded-full bg-lavender/60 hover:bg-lavender font-handwriting text-lg text-cocoaDark">
+              ✨ {showNote ? 'Fold margin doodle' : 'Peek at tiny margin doodle'}
+            </button>
+            <div className="flex items-center gap-2">
+              <button disabled={activeIdx === 0} onClick={() => setActiveIdx((i) => Math.max(0, i - 1))} className="px-4 py-2 rounded-full border border-cocoa/20 text-xs font-medium disabled:opacity-40">← Prev</button>
+              {activeIdx < chapters.length - 1 ? (
+                <button onClick={() => setActiveIdx((i) => i + 1)} className="px-5 py-2 rounded-full bg-cocoaDark text-ivory text-xs font-medium">Next Chapter →</button>
+              ) : (
+                <button onClick={() => navigate('/arcade')} className="px-5 py-2 rounded-full bg-roseAccent text-white text-xs font-medium">Visit the Arcade →</button>
+              )}
+            </div>
+          </div>
+
+          {showNote && <div className="rounded-2xl bg-peach/50 border border-peachDeep px-4 py-3 text-center font-handwriting text-xl text-cocoaDark">{chapter.hiddenMarginNote}</div>}
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+function CatchTheHearts() {
+  const { progress, recordGamePlayed } = useUniverse();
+  const canvasRef = useRef(null);
+  const [phase, setPhase] = useState('ready');
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(40);
+  const [combo, setCombo] = useState(0);
+  const st = useRef({ basketX: 240, items: [], score: 0, combo: 0, timeLeft: 40, keys: { l: false, r: false }, nextId: 1, lastSpawn: 0, running: false });
+
+  const startGame = () => {
+    st.current = { basketX: 240, items: [], score: 0, combo: 0, timeLeft: 40, keys: { l: false, r: false }, nextId: 1, lastSpawn: performance.now(), running: true };
+    setScore(0); setCombo(0); setTimeLeft(40); setPhase('playing');
+  };
+
+  useEffect(() => {
+    const kd = (e) => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') st.current.keys.l = true; if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') st.current.keys.r = true; };
+    const ku = (e) => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') st.current.keys.l = false; if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') st.current.keys.r = false; };
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const timer = setInterval(() => {
+      st.current.timeLeft -= 1;
+      setTimeLeft(st.current.timeLeft);
+      if (st.current.timeLeft <= 0) {
+        st.current.running = false; clearInterval(timer); setPhase('over');
+        const best = Math.max(progress.highScores.catchHearts, st.current.score);
+        recordGamePlayed('catch-hearts', { catchHearts: best });
+        if (st.current.score >= 80 && window.confetti) window.confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
+      }
+    }, 1000);
+
+    let rafId = 0; let last = performance.now();
+    const loop = (now) => {
+      if (!st.current.running) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const s = st.current;
+      if (s.keys.l) s.basketX -= 340 * dt;
+      if (s.keys.r) s.basketX += 340 * dt;
+      s.basketX = Math.max(46, Math.min(434, s.basketX));
+
+      const elapsed = 40 - s.timeLeft;
+      if (now - s.lastSpawn > Math.max(330, 820 - elapsed * 12)) {
+        s.lastSpawn = now;
+        const r = Math.random();
+        const kind = r > 0.86 ? 'gold' : r > 0.71 ? 'cloud' : r > 0.58 ? 'clock' : 'heart';
+        s.items.push({ id: s.nextId++, x: 28 + Math.random() * 424, y: -20, speed: 135 + elapsed * 3.5 + Math.random() * 60, kind });
+      }
+
+      const kept = [];
+      for (const item of s.items) {
+        item.y += item.speed * dt;
+        if (item.y >= 305 && item.y <= 350 && Math.abs(item.x - s.basketX) <= 44) {
+          if (item.kind === 'heart') { s.combo += 1; s.score += 10 + Math.min(10, s.combo); soundEngine.playBoop(); }
+          else if (item.kind === 'gold') { s.combo += 2; s.score += 25; soundEngine.playSparkle(); }
+          else { s.combo = 0; s.score = Math.max(0, s.score - 12); soundEngine.playSoftError(); }
+          setScore(s.score); setCombo(s.combo); continue;
+        }
+        if (item.y < 400) kept.push(item);
+      }
+      s.items = kept;
+
+      const ctx = canvasRef.current?.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, 480, 380);
+        const grad = ctx.createLinearGradient(0, 0, 0, 380);
+        grad.addColorStop(0, '#FDF8F3'); grad.addColorStop(1, '#FBE8EE');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 480, 380);
+        for (const item of s.items) {
+          ctx.font = '24px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(item.kind === 'heart' ? '💗' : item.kind === 'gold' ? '🌟' : item.kind === 'cloud' ? '🌧️' : '⏰', item.x, item.y);
+        }
+        const bx = s.basketX, by = 335;
+        ctx.fillStyle = '#C69774'; ctx.strokeStyle = '#3B261D'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(bx - 16, by - 26, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx + 16, by - 26, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(bx, by - 12, 24, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F4A59B'; ctx.beginPath(); ctx.arc(bx - 13, by - 9, 4, 0, Math.PI * 2); ctx.arc(bx + 13, by - 9, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3B261D'; ctx.beginPath(); ctx.arc(bx - 8, by - 14, 2.3, 0, Math.PI * 2); ctx.arc(bx + 8, by - 14, 2.3, 0, Math.PI * 2); ctx.arc(bx, by - 9, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#D49A6A'; ctx.strokeStyle = '#734A30'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - 38, by - 4, 76, 26, 10); else ctx.rect(bx - 38, by - 4, 76, 26);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFDF9'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillText('DUDDU', bx, by + 12);
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+    return () => { clearInterval(timer); cancelAnimationFrame(rafId); st.current.running = false; };
+  }, [phase, progress.highScores.catchHearts, recordGamePlayed]);
+
+  const onMove = (e) => {
+    if (phase !== 'playing' || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    st.current.basketX = Math.max(46, Math.min(434, ((e.clientX - rect.left) / rect.width) * 480));
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap justify-between gap-2 bg-cream p-3.5 rounded-2xl border border-cocoa/10 text-xs font-mono">
+        <div className="flex gap-4"><span className="font-bold text-roseAccent">Score: {score}</span><span>Combo: x{combo}</span><span className="font-bold">Time: {timeLeft}s</span></div>
+        <span className="text-duduBrown">🏆 Best: {Math.max(progress.highScores.catchHearts, score)}</span>
+      </div>
+      <div className="relative mx-auto w-full max-w-[min(94vw,480px)] aspect-[480/380] max-h-[56dvh] rounded-3xl overflow-hidden border-2 border-blushDeep/50 shadow-soft bg-cream touch-none flex items-center justify-center">
+        <canvas ref={canvasRef} width={480} height={380} onPointerMove={onMove} onPointerDown={onMove} className="w-full h-full object-contain block cursor-crosshair" />
+        {phase !== 'playing' && (
+          <div className="absolute inset-0 bg-ivory/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <h3 className="font-serif text-2xl font-semibold text-cocoaDark">{phase === 'ready' ? 'Catch the Hearts' : 'Time’s Up!'}</h3>
+            <p className="text-xs sm:text-sm text-cocoa max-w-xs">{phase === 'ready' ? 'Catch 💗 (+10) & 🌟 (+25) with Duddu’s basket. Dodge clouds 🌧️ & clocks ⏰!' : `Final Score: ${score} — Nice reflexes!`}</p>
+            <button onClick={startGame} className="px-6 py-2.5 rounded-full bg-roseAccent text-white font-medium text-xs shadow-soft">{phase === 'ready' ? '▶ Start Catching' : '↻ Play Again'}</button>
+          </div>
+        )}
+      </div>
+      <div className="flex justify-center gap-4 sm:hidden">
+        <button onPointerDown={() => st.current.keys.l = true} onPointerUp={() => st.current.keys.l = false} className="px-8 py-3 rounded-2xl bg-blush border border-roseAccent/30">◀</button>
+        <button onPointerDown={() => st.current.keys.r = true} onPointerUp={() => st.current.keys.r = false} className="px-8 py-3 rounded-2xl bg-blush border border-roseAccent/30">▶</button>
+      </div>
+    </div>
+  );
+}
+
+function MemoryMatch() {
+  const { progress, recordGamePlayed } = useUniverse();
+  const motifs = [
+    { key: 'a', label: 'Bubu Tea', emoji: '🐻‍❄️🍵', bg: 'bg-blush/70' }, { key: 'b', label: 'Duddu Mail', emoji: '🐻💌', bg: 'bg-peach/80' },
+    { key: 'c', label: 'Starry Sky', emoji: '🌙✨', bg: 'bg-lavender/80' }, { key: 'd', label: 'Snack Truce', emoji: '🥟🤍', bg: 'bg-cream' },
+    { key: 'e', label: 'Blush Tulips', emoji: '🌷🌸', bg: 'bg-blush/50' }, { key: 'f', label: 'Café Pause', emoji: '☕🥐', bg: 'bg-peach/60' },
+    { key: 'g', label: 'Long Drive', emoji: '🚗🎶', bg: 'bg-lavender/60' }, { key: 'h', label: 'Sweet Treat', emoji: '🍰🍓', bg: 'bg-blush/80' },
+    { key: 'i', label: 'Adventure', emoji: '🧭🗺️', bg: 'bg-peach/70' }, { key: 'j', label: 'Cozy Cloud', emoji: '☁️🌈', bg: 'bg-lavender/70' },
+    { key: 'k', label: 'Sprout', emoji: '🪴💚', bg: 'bg-cream' }, { key: 'l', label: 'Sparkle', emoji: '👑🎀', bg: 'bg-blush/60' },
+  ];
+  const [diff, setDiff] = useState('cozy');
+  const [cards, setCards] = useState([]);
+  const [sel, setSel] = useState([]);
+  const [attempts, setAttempts] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const [won, setWon] = useState(false);
+  const pairs = diff === 'cozy' ? 6 : diff === 'classic' ? 8 : 12;
+
+  const init = useCallback((d = diff) => {
+    const cnt = d === 'cozy' ? 6 : d === 'classic' ? 8 : 12;
+    const picked = motifs.slice(0, cnt);
+    setCards([...picked, ...picked].sort(() => Math.random() - 0.5).map((m, i) => ({ uid: i, ...m, flipped: false, matched: false })));
+    setSel([]); setAttempts(0); setLocked(false); setWon(false);
+  }, [diff]);
+
+  useEffect(() => { init(diff); }, [diff, init]);
+
+  const tapCard = (uid) => {
+    if (locked || won) return;
+    const t = cards.find((c) => c.uid === uid);
+    if (!t || t.flipped || t.matched) return;
+    soundEngine.playBoop();
+    const nextCards = cards.map((c) => c.uid === uid ? { ...c, flipped: true } : c);
+    setCards(nextCards);
+    const nextSel = [...sel, uid];
+    setSel(nextSel);
+    if (nextSel.length === 2) {
+      setAttempts((a) => a + 1); setLocked(true);
+      const [id1, id2] = nextSel;
+      const c1 = nextCards.find((c) => c.uid === id1), c2 = nextCards.find((c) => c.uid === id2);
+      if (c1.key === c2.key) {
+        setTimeout(() => {
+          soundEngine.playSparkle();
+          setCards((prev) => {
+            const upd = prev.map((c) => (c.uid === id1 || c.uid === id2 ? { ...c, matched: true } : c));
+            if (upd.every((c) => c.matched)) {
+              setWon(true);
+              if (window.confetti) window.confetti({ particleCount: 65, spread: 75, origin: { y: 0.7 } });
+              const best = progress.highScores.memoryBestMoves;
+              recordGamePlayed('memory-match', { memoryBestMoves: best === null ? attempts + 1 : Math.min(best, attempts + 1) });
+            }
+            return upd;
+          });
+          setSel([]); setLocked(false);
+        }, 300);
+      } else {
+        setTimeout(() => {
+          setCards((prev) => prev.map((c) => (c.uid === id1 || c.uid === id2 ? { ...c, flipped: false } : c)));
+          setSel([]); setLocked(false);
+        }, 720);
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap justify-between gap-2 bg-cream p-3.5 rounded-2xl border border-cocoa/10 text-xs font-mono">
+        <div className="flex gap-1.5">
+          {['cozy', 'classic', 'challenge'].map((d) => (
+            <button key={d} onClick={() => setDiff(d)} className={`px-3 py-1 rounded-full capitalize ${diff === d ? 'bg-cocoaDark text-ivory' : 'bg-white border border-cocoa/15'}`}>{d}</button>
+          ))}
+        </div>
+        <div className="flex items-center gap-3">
+          <span>Pairs: {cards.filter((c) => c.matched).length / 2}/{pairs}</span>
+          <span>Attempts: {attempts}</span>
+          <button onClick={() => init(diff)} className="px-2.5 py-1 rounded-full bg-blush">↻ Reset</button>
+        </div>
+      </div>
+      <div className={`grid gap-2.5 mx-auto ${diff === 'challenge' ? 'grid-cols-4 sm:grid-cols-6 max-w-2xl' : 'grid-cols-3 sm:grid-cols-4 max-w-xl'}`}>
+        {cards.map((c) => (
+          <button key={c.uid} onClick={() => tapCard(c.uid)} className="perspective-1000 aspect-[4/4.3] w-full">
+            <div className={`relative w-full h-full transition-transform duration-500 transform-style-3d ${c.flipped || c.matched ? 'rotate-y-180' : ''}`}>
+              <div className="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-br from-blush to-peach border-2 border-white shadow-soft flex flex-col items-center justify-center">
+                <span className="text-xl">🐾</span><span className="text-[10px] font-mono text-duduBrown">P.S.</span>
+              </div>
+              <div className={`absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border-2 ${c.matched ? 'border-roseAccent' : 'border-cocoa/15'} ${c.bg} shadow-soft flex flex-col items-center justify-center p-1.5`}>
+                <span className="text-2xl">{c.emoji}</span><span className="text-[10px] font-mono mt-1">{c.label}</span>
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+      {won && (
+        <div className="rounded-3xl bg-blush/65 border border-roseAccent/40 p-5 text-center max-w-md mx-auto space-y-2">
+          <h4 className="font-serif text-2xl font-semibold text-cocoaDark">Every Pair Reunited!</h4>
+          <p className="text-xs text-cocoa">Completed in {attempts} attempts.</p>
+          <button onClick={() => init(diff)} className="px-5 py-2 rounded-full bg-cocoaDark text-ivory text-xs">Shuffle & Play Again</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SaveDuddu() {
+  const { progress, recordGamePlayed } = useUniverse();
+  const LEVELS = [
+    { name: 'Level 1: Dreamy Meadow', sub: 'Guide lost Duddu past bushes to Bubu’s Camp.', start: { r: 5, c: 0 }, grid: ['....#..*G', '.##.#.##.', '.*..X....', '.#.###.#.', '.#.*...#.', '...#X..#.', '..*....#.'] },
+    { name: 'Level 2: Overthinking Thicket', sub: 'Collect stars & avoid sleepy puddles.', start: { r: 6, c: 0 }, grid: ['..*..X..G', '.##.###.#', '*...#...*', '###.#.###', '..X.#....', '.##.#.##.', '....*...#'] },
+    { name: 'Level 3: Cloud Patrol Skyway', sub: 'Dodge the moving storm cloud on row 3!', start: { r: 6, c: 4 }, movingRow: 2, grid: ['G.*.#.*..', '.##.#.##.', '.........', '.#.X#X.#.', '.#..*..#.', '.###.###.', '*.......*'] },
+  ];
+  const [lvlIdx, setLvlIdx] = useState(0);
+  const [pos, setPos] = useState(LEVELS[0].start);
+  const [stars, setStars] = useState([]);
+  const [lives, setLives] = useState(3);
+  const [cloudCol, setCloudCol] = useState(1);
+  const [cloudDir, setCloudDir] = useState(1);
+  const [status, setStatus] = useState('playing');
+  const lvl = LEVELS[lvlIdx];
+
+  const resetLvl = (idx, resetHearts = false) => {
+    setPos(LEVELS[idx].start); setStars([]); setCloudCol(1); setCloudDir(1);
+    if (resetHearts) setLives(3); setStatus('playing');
+  };
+
+  useEffect(() => {
+    if (status !== 'playing' || lvl.movingRow === undefined) return;
+    const t = setInterval(() => {
+      setCloudCol((p) => { if (p >= 7) { setCloudDir(-1); return 6; } if (p <= 1) { setCloudDir(1); return 2; } return p + cloudDir; });
+    }, 520);
+    return () => clearInterval(t);
+  }, [status, lvl.movingRow, cloudDir]);
+
+  useEffect(() => {
+    if (status === 'playing' && lvl.movingRow === pos.r && cloudCol === pos.c) {
+      soundEngine.playSoftError();
+      if (lives <= 1) { setLives(0); setStatus('lost'); } else { setLives((l) => l - 1); setPos(lvl.start); }
+    }
+  }, [cloudCol, pos, lvl, lives, status]);
+
+  const move = useCallback((dr, dc) => {
+    if (status !== 'playing') return;
+    const nr = pos.r + dr, nc = pos.c + dc;
+    if (nr < 0 || nr >= 7 || nc < 0 || nc >= 9) return;
+    const ch = lvl.grid[nr][nc];
+    if (ch === '#') return;
+    if (ch === 'X' || (lvl.movingRow === nr && cloudCol === nc)) {
+      soundEngine.playSoftError();
+      if (lives <= 1) { setLives(0); setStatus('lost'); } else { setLives((l) => l - 1); setPos(lvl.start); }
+      return;
+    }
+    setPos({ r: nr, c: nc });
+    if (ch === '*' && !stars.includes(`${nr}-${nc}`)) { soundEngine.playBoop(); setStars((p) => [...p, `${nr}-${nc}`]); }
+    if (ch === 'G') {
+      soundEngine.playSparkle();
+      if (lvlIdx === LEVELS.length - 1) {
+        setStatus('victory');
+        if (window.confetti) window.confetti({ particleCount: 75, spread: 80, origin: { y: 0.7 } });
+        recordGamePlayed('save-duddu', { saveDudduMaxLevel: 3 });
+      } else {
+        setStatus('levelWon');
+        recordGamePlayed('save-duddu', { saveDudduMaxLevel: Math.max(progress.highScores.saveDudduMaxLevel, lvlIdx + 2) });
+      }
+    }
+  }, [status, pos, lvl, cloudCol, lives, stars, lvlIdx, progress.highScores.saveDudduMaxLevel, recordGamePlayed]);
+
+  useEffect(() => {
+    const onK = (e) => {
+      if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); move(-1, 0); }
+      else if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); move(1, 0); }
+      else if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); move(0, -1); }
+      else if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); move(0, 1); }
+    };
+    window.addEventListener('keydown', onK);
+    return () => window.removeEventListener('keydown', onK);
+  }, [move]);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap justify-between gap-2 bg-cream p-3.5 rounded-2xl border border-cocoa/10 text-xs font-mono">
+        <div><span className="font-bold">{lvl.name}</span><p className="text-[11px] font-sans text-cocoa">{lvl.sub}</p></div>
+        <div className="flex items-center gap-3">
+          <span>{'❤️'.repeat(lives)}{'🤍'.repeat(Math.max(0, 3 - lives))}</span>
+          <span>⭐ {stars.length}</span>
+          <button onClick={() => resetLvl(lvlIdx, true)} className="px-2.5 py-1 rounded-full bg-blush">↻ Restart</button>
+        </div>
+      </div>
+      <div className="relative w-full max-w-[min(92vw,460px)] mx-auto p-2.5 sm:p-3.5 rounded-3xl bg-gradient-to-br from-cream to-blush/50 border-2 border-blushDeep/40 shadow-soft">
+        <div className="grid grid-cols-9 gap-1.5">
+          {lvl.grid.map((row, r) => row.split('').map((ch, c) => {
+            const player = pos.r === r && pos.c === c;
+            const mCloud = lvl.movingRow === r && cloudCol === c;
+            const claimed = stars.includes(`${r}-${c}`);
+            return (
+              <div key={`${r}-${c}`} className={`aspect-square rounded-xl flex items-center justify-center text-base sm:text-xl ${ch === '#' ? 'bg-duduBrown/25' : ch === 'G' ? 'bg-blush border border-roseAccent/40' : 'bg-ivory/90 border border-cocoa/10'}`}>
+                {player ? '🐻' : mCloud ? '⛈️' : ch === '#' ? '🌿' : ch === 'X' ? '💧' : ch === 'G' ? '🐻‍❄️' : (ch === '*' && !claimed) ? '⭐' : ''}
+              </div>
+            );
+          }))}
+        </div>
+        {status !== 'playing' && (
+          <div className="absolute inset-0 rounded-3xl bg-ivory/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
+            <h4 className="font-serif text-2xl font-semibold text-cocoaDark">
+              {status === 'levelWon' ? 'Duddu Reached Safely!' : status === 'victory' ? 'All 3 Worlds Cleared!' : 'Duddu Tripped Into a Puddle!'}
+            </h4>
+            {status === 'levelWon' && <button onClick={() => { setLvlIdx(lvlIdx + 1); resetLvl(lvlIdx + 1, false); }} className="px-6 py-2 rounded-full bg-roseAccent text-white text-xs">Next Level →</button>}
+            {status === 'victory' && <button onClick={() => { setLvlIdx(0); resetLvl(0, true); }} className="px-6 py-2 rounded-full bg-cocoaDark text-ivory text-xs">Play Adventure Again</button>}
+            {status === 'lost' && <button onClick={() => resetLvl(lvlIdx, true)} className="px-6 py-2 rounded-full bg-cocoaDark text-ivory text-xs">Retry Level</button>}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col items-center gap-1.5">
+        <button onClick={() => move(-1, 0)} className="w-14 h-10 rounded-xl bg-ivory border border-cocoa/20">▲</button>
+        <div className="flex gap-1.5">
+          <button onClick={() => move(0, -1)} className="w-14 h-10 rounded-xl bg-ivory border border-cocoa/20">◀</button>
+          <button onClick={() => move(1, 0)} className="w-14 h-10 rounded-xl bg-ivory border border-cocoa/20">▼</button>
+          <button onClick={() => move(0, 1)} className="w-14 h-10 rounded-xl bg-ivory border border-cocoa/20">▶</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BuildYourWorld() {
+  const { progress, updateWorldState, recordGamePlayed } = useUniverse();
+  const stageRef = useRef(null);
+  const [selId, setSelId] = useState(null);
+  const [dragId, setDragId] = useState(null);
+  const [snap, setSnap] = useState(false);
+  const items = progress.worldItems;
+  const bg = WORLD_BACKGROUNDS.find((b) => b.id === progress.worldBg) || WORLD_BACKGROUNDS[0];
+
+  const addItem = (type) => {
+    const it = { id: `it-${Date.now()}-${Math.random()}`, type, x: 25 + Math.random() * 50, y: 35 + Math.random() * 45, scale: 1, flipped: false };
+    updateWorldState(progress.worldBg, [...items, it]);
+    setSelId(it.id); recordGamePlayed('build-world');
+  };
+
+  const onMove = (e) => {
+    if (!dragId || !stageRef.current) return;
+    const r = stageRef.current.getBoundingClientRect();
+    const x = Math.max(6, Math.min(94, ((e.clientX - r.left) / r.width) * 100));
+    const y = Math.max(10, Math.min(90, ((e.clientY - r.top) / r.height) * 100));
+    updateWorldState(progress.worldBg, items.map((it) => it.id === dragId ? { ...it, x, y } : it));
+  };
+
+  return (
+    <div className="space-y-4">
+      {!snap && (
+        <div className="flex flex-wrap justify-between gap-2 bg-cream p-3.5 rounded-2xl border border-cocoa/10 text-xs font-mono">
+          <div className="flex flex-wrap gap-1.5">
+            {WORLD_BACKGROUNDS.map((b) => (
+              <button key={b.id} onClick={() => { updateWorldState(b.id, items); recordGamePlayed('build-world'); }}
+                className={`px-3 py-1 rounded-full ${progress.worldBg === b.id ? 'bg-cocoaDark text-ivory' : 'bg-white border border-cocoa/15'}`}>{b.label}</button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => { setSelId(null); setSnap(true); }} className="px-3 py-1 rounded-full bg-roseAccent text-white">📷 Screenshot Frame</button>
+            <button onClick={() => { updateWorldState(DEFAULT_PROGRESS.worldBg, DEFAULT_PROGRESS.worldItems); setSelId(null); }} className="px-3 py-1 rounded-full bg-white border border-cocoa/15">↻ Reset</button>
+          </div>
+        </div>
+      )}
+      <div ref={stageRef} onPointerMove={onMove} onPointerUp={() => setDragId(null)} onClick={() => setSelId(null)}
+        className={`relative w-full h-[clamp(270px,46dvh,440px)] rounded-3xl bg-gradient-to-b ${bg.gradient} border-4 border-white shadow-card overflow-hidden select-none touch-none`}>
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-lg font-handwriting bg-white/80 text-cocoaDark">Our Cozy Little Corner — Made by Bubu</div>
+        {items.map((it) => (
+          <div key={it.id} onPointerDown={(e) => { if (snap) return; e.stopPropagation(); setSelId(it.id); setDragId(it.id); }} onClick={(e) => e.stopPropagation()}
+            style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%,-50%) scale(${it.scale}) scaleX(${it.flipped ? -1 : 1})` }}
+            className={`absolute cursor-grab p-1 rounded-2xl ${selId === it.id && !snap ? 'ring-2 ring-roseAccent bg-white/40' : ''}`}>
+            <span className="text-4xl sm:text-5xl block leading-none">{(WORLD_DECOR_CATALOG.find((c) => c.type === it.type) || {}).emoji || '✨'}</span>
+          </div>
+        ))}
+        {snap && <button onClick={() => setSnap(false)} className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-ivory/90 text-xs font-mono">Exit Frame</button>}
+      </div>
+      {!snap && (
+        <div className="space-y-3">
+          {selId && (
+            <div className="flex justify-center gap-2 bg-blush/50 p-2 rounded-2xl text-xs font-mono">
+              <button onClick={() => updateWorldState(progress.worldBg, items.map((i) => i.id === selId ? { ...i, scale: Math.max(0.6, i.scale - 0.15) } : i))} className="px-3 py-1 rounded-lg bg-white">➖</button>
+              <button onClick={() => updateWorldState(progress.worldBg, items.map((i) => i.id === selId ? { ...i, scale: Math.min(1.9, i.scale + 0.15) } : i))} className="px-3 py-1 rounded-lg bg-white">➕</button>
+              <button onClick={() => updateWorldState(progress.worldBg, items.map((i) => i.id === selId ? { ...i, flipped: !i.flipped } : i))} className="px-3 py-1 rounded-lg bg-white">⇄ Flip</button>
+              <button onClick={() => { updateWorldState(progress.worldBg, items.filter((i) => i.id !== selId)); setSelId(null); }} className="px-3 py-1 rounded-lg bg-white text-rose-600">🗑️</button>
+            </div>
+          )}
+          <div className="flex flex-wrap justify-center gap-2">
+            {WORLD_DECOR_CATALOG.map((d) => (
+              <button key={d.type} onClick={() => addItem(d.type)} className="px-3 py-1.5 rounded-2xl bg-ivory border border-cocoa/15 text-xs hover:scale-105 transition-transform">
+                {d.emoji} {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WhoKnowsWhom() {
+  const { content, progress, recordGamePlayed } = useUniverse();
+  const prompts = content.whoKnowsPrompts;
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState(null);
+  const [agree, setAgree] = useState(0);
+  const [done, setDone] = useState(false);
+  const cur = prompts[idx] || prompts[0];
+
+  if (done) {
+    return (
+      <div className="max-w-lg mx-auto rounded-3xl bg-cream border border-cocoa/15 p-6 text-center space-y-3">
+        <span className="px-3 py-1 rounded-full bg-blush text-roseAccent text-xs font-mono font-bold">Game Complete!</span>
+        <h3 className="font-serif text-2xl font-semibold">Duddu Guessed Right {agree}/{prompts.length} Times</h3>
+        <p className="text-sm text-cocoa">Playful guesses only — never pretending to know your mind better than you do!</p>
+        <button onClick={() => { setIdx(0); setPicked(null); setAgree(0); setDone(false); }} className="px-5 py-2 rounded-full bg-cocoaDark text-ivory text-xs">↻ Play Another Round</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-xl mx-auto space-y-4">
+      <div className="flex justify-between text-xs font-mono">
+        <span className="px-3 py-1 rounded-full bg-lavender font-semibold">{cur.category}</span>
+        <span>Prompt {idx + 1} / {prompts.length}</span>
+      </div>
+      <div className="rounded-3xl bg-cream border border-cocoa/15 p-5 sm:p-7 space-y-4">
+        <h3 className="font-serif text-xl sm:text-2xl font-semibold text-cocoaDark">{cur.question}</h3>
+        <div className="space-y-2">
+          {cur.options.map((opt, i) => (
+            <button key={opt} disabled={!!picked} onClick={() => { soundEngine.playBoop(); setPicked(opt); if (i === 0) setAgree((a) => a + 1); }}
+              className={`w-full text-left px-4 py-3 rounded-2xl border text-sm ${picked === opt ? 'bg-blush border-roseAccent font-medium' : 'bg-ivory border-cocoa/15'}`}>
+              {opt}
+            </button>
+          ))}
+        </div>
+        {picked && (
+          <div className="rounded-2xl bg-peach/60 border border-peachDeep p-4 space-y-1.5">
+            <p className="text-xs font-mono uppercase text-duduBrown font-bold">Duddu’s Blind Guess:</p>
+            <p className="text-sm font-medium">"{cur.dudduGuess}"</p>
+            <p className="font-handwriting text-lg text-cocoa">{cur.wittyNote}</p>
+            <div className="text-right pt-1">
+              <button onClick={() => {
+                if (idx + 1 >= prompts.length) { setDone(true); recordGamePlayed('who-knows-whom', { whoKnowsPlayed: progress.highScores.whoKnowsPlayed + 1 }); }
+                else { setIdx(idx + 1); setPicked(null); }
+              }} className="px-4 py-2 rounded-full bg-cocoaDark text-ivory text-xs">
+                {idx + 1 >= prompts.length ? 'See Verdict →' : 'Next →'}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ArcadeHub() {
+  const { progress, markSectionVisited } = useUniverse();
+  const [game, setGame] = useState('catch');
+  useEffect(() => { markSectionVisited('arcade'); }, [markSectionVisited]);
+  const list = [
+    { id: 'catch', key: 'catch-hearts', title: 'Catch the Hearts', tag: 'Canvas Arcade' },
+    { id: 'memory', key: 'memory-match', title: 'Bubu vs Duddu Match', tag: '3 Difficulties' },
+    { id: 'rescue', key: 'save-duddu', title: 'Save Duddu!', tag: '3-Level Maze' },
+    { id: 'world', key: 'build-world', title: 'Build Your Little World', tag: 'Drag & Decorate' },
+    { id: 'whoknows', key: 'who-knows-whom', title: 'Who Knows Whom Better?', tag: 'Banter Show' },
+  ];
+  return (
+    <UniverseShell>
+      <div className="space-y-6">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-peach text-duduBrown text-xs font-mono font-semibold">🎮 Bubu & Dudu Arcade • {progress.gamesPlayed.length}/5 played</span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-cocoaDark">Playable Little Games (Zero Filler)</h1>
+          <p className="text-sm text-cocoa">Try at least 3 games to light up the Secret Bear Constellation!</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {list.map((g) => (
+            <button key={g.id} onClick={() => setGame(g.id)} className={`p-3 rounded-2xl border text-left transition-all ${game === g.id ? 'bg-cocoaDark text-ivory shadow-soft' : 'bg-ivory border-cocoa/15 hover:bg-blush/40'}`}>
+              <div className="flex justify-between text-[10px] font-mono opacity-75"><span>{g.tag}</span>{progress.gamesPlayed.includes(g.key) && <span>✓</span>}</div>
+              <p className="font-semibold text-xs sm:text-sm mt-1.5">{g.title}</p>
+            </button>
+          ))}
+        </div>
+        <div className="rounded-3xl bg-ivory border border-cocoa/15 shadow-card p-4 sm:p-7">
+          {game === 'catch' && <CatchTheHearts />}
+          {game === 'memory' && <MemoryMatch />}
+          {game === 'rescue' && <SaveDuddu />}
+          {game === 'world' && <BuildYourWorld />}
+          {game === 'whoknows' && <WhoKnowsWhom />}
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+function QuizRoom() {
+  const { content, progress, markSectionVisited, recordQuizCompleted } = useUniverse();
+  const [activeId, setActiveId] = useState(null);
+  const [qIdx, setQIdx] = useState(0);
+  const [nodeId, setNodeId] = useState('');
+  const [selOpt, setSelOpt] = useState(null);
+  const [score, setScore] = useState(0);
+  const [archs, setArchs] = useState({});
+  const [outcome, setOutcome] = useState(null);
+
+  useEffect(() => { markSectionVisited('quizzes'); }, [markSectionVisited]);
+
+  const quiz = content.quizzes.find((q) => q.id === activeId);
+
+  const openQuiz = (q) => {
+    setActiveId(q.id); setQIdx(0); setNodeId(q.questions[0]?.id || '');
+    setSelOpt(null); setScore(0); setArchs({}); setOutcome(null);
+  };
+
+  if (quiz) {
+    const curQ = quiz.mode === 'branching' ? (quiz.questions.find((q) => q.id === nodeId) || quiz.questions[0]) : quiz.questions[qIdx];
+    const finishQuiz = (nextScore, nextArchs, branchId) => {
+      let out = quiz.outcomes[0];
+      if (quiz.mode === 'branching' && branchId) out = quiz.outcomes.find((o) => o.id === branchId) || quiz.outcomes[0];
+      else if (quiz.mode === 'personality') {
+        const top = Object.entries(nextArchs).sort((a, b) => b[1] - a[1])[0]?.[0];
+        out = quiz.outcomes.find((o) => o.id === top) || quiz.outcomes[0];
+      } else {
+        const max = quiz.questions.reduce((acc, q) => acc + Math.max(...q.options.map((o) => o.points || 0), 0), 0);
+        const ratio = max > 0 ? nextScore / max : 0;
+        out = ratio >= 0.78 ? quiz.outcomes[0] : ratio >= 0.45 ? (quiz.outcomes[1] || quiz.outcomes[0]) : (quiz.outcomes[2] || quiz.outcomes[quiz.outcomes.length - 1]);
+      }
+      setOutcome(out);
+      recordQuizCompleted(quiz.id);
+      soundEngine.playSparkle();
+    };
+
+    return (
+      <UniverseShell>
+        <div className="max-w-2xl mx-auto space-y-5">
+          <div className="flex justify-between items-center">
+            <button onClick={() => setActiveId(null)} className="px-3.5 py-1.5 rounded-full bg-cream border border-cocoa/15 text-xs font-medium">← Back to Quiz Room</button>
+            <span className="text-xs font-mono text-roseAccent font-bold">{quiz.code}</span>
+          </div>
+          {quiz.disclaimer && <div className="rounded-2xl bg-lavender/60 border border-lavenderDeep px-4 py-2 text-xs text-center">{quiz.disclaimer}</div>}
+          {!outcome ? (
+            <div className="rounded-3xl bg-ivory border border-cocoa/15 shadow-card p-6 sm:p-8 space-y-5 animate-fade-slide">
+              <div className="text-xs font-mono flex justify-between text-cocoa"><span>{quiz.title}</span><span>Step {quiz.mode === 'branching' ? (nodeId === quiz.questions[0].id ? 1 : 2) : qIdx + 1}</span></div>
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-cocoaDark">{curQ.prompt}</h2>
+              <div className="space-y-2.5">
+                {curQ.options.map((o) => (
+                  <button key={o.id} disabled={!!selOpt} onClick={() => {
+                    soundEngine.playBoop(); setSelOpt(o);
+                    if (o.points) setScore((s) => s + o.points);
+                    if (o.archetype) setArchs((p) => ({ ...p, [o.archetype]: (p[o.archetype] || 0) + 1 }));
+                  }} className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm ${selOpt?.id === o.id ? 'bg-blush border-roseAccent font-medium' : 'bg-cream/65 border-cocoa/15'}`}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              {selOpt && (
+                <div className="rounded-2xl bg-peach/55 border border-peachDeep p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                  <p className="font-handwriting text-xl text-cocoaDark">{selOpt.reaction}</p>
+                  <button onClick={() => {
+                    if (quiz.mode === 'branching') {
+                      const nxt = quiz.questions.find((q) => q.id === selOpt.nextNodeId);
+                      if (nxt) { setNodeId(nxt.id); setSelOpt(null); } else finishQuiz(score, archs, selOpt.nextNodeId);
+                    } else if (qIdx + 1 >= quiz.questions.length) {
+                      finishQuiz(score, archs);
+                    } else { setQIdx(qIdx + 1); setSelOpt(null); }
+                  }} className="px-5 py-2 rounded-full bg-cocoaDark text-ivory text-xs shrink-0">Continue →</button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-ivory border border-roseAccent/30 shadow-card p-6 sm:p-8 text-center space-y-4">
+              <span className="px-3 py-1 rounded-full bg-blush text-roseAccent text-xs font-mono font-bold">✨ {outcome.badge}</span>
+              <BubuDuduArt pose="celebrate" className="w-52 h-36 mx-auto" />
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-cocoaDark">{outcome.title}</h2>
+              {(quiz.mode === 'scored' || quiz.mode === 'compatibility') && <p className="text-xs font-mono text-duduBrown font-semibold">Score: {score}</p>}
+              <p className="text-sm text-cocoa max-w-md mx-auto">{outcome.description}</p>
+              <div className="rounded-2xl bg-cream p-3 max-w-md mx-auto font-handwriting text-xl">{outcome.bearQuip}</div>
+              <div className="flex justify-center gap-3">
+                <button onClick={() => openQuiz(quiz)} className="px-5 py-2 rounded-full bg-cocoaDark text-ivory text-xs">↻ Replay</button>
+                <button onClick={() => setActiveId(null)} className="px-5 py-2 rounded-full border border-cocoa/20 text-xs">Another Quiz</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </UniverseShell>
+    );
+  }
+
+  return (
+    <UniverseShell>
+      <div className="space-y-6">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-lavender text-cocoaDark text-xs font-mono font-semibold">🧩 The Quiz Room • {progress.quizzesCompleted.length}/{content.quizzes.length} done</span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-cocoaDark">Six Playful Quizzes & Experiments</h1>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {content.quizzes.map((q) => (
+            <button key={q.id} onClick={() => openQuiz(q)} className="text-left rounded-3xl bg-ivory border border-cocoa/15 p-5 sm:p-6 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-[11px] font-mono">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blush/70 font-bold">{q.code}</span>
+                  {progress.quizzesCompleted.includes(q.id) && <span className="text-roseAccent font-semibold">✓ Done</span>}
+                </div>
+                <h2 className="font-serif text-xl font-semibold text-cocoaDark">{q.title}</h2>
+                <p className="text-xs sm:text-sm text-cocoa">{q.subtitle}</p>
+              </div>
+              <div className="text-xs font-mono text-roseAccent border-t border-cocoa/10 pt-2 flex justify-between">
+                <span>{q.questions.length} prompts</span><span>Start →</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+function LittleThingsGallery() {
+  const { content, markSectionVisited, soundEnabled, toggleSound } = useUniverse();
+  const [filter, setFilter] = useState('All');
+  const [expanded, setExpanded] = useState(null);
+  useEffect(() => { markSectionVisited('gallery'); }, [markSectionVisited]);
+  const cats = ['All', 'Little moments', 'Random memories', 'Funny things', 'Things worth remembering'];
+  const items = filter === 'All' ? content.gallery : content.gallery.filter((i) => i.category === filter);
+
+  return (
+    <UniverseShell>
+      <div className="space-y-7">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-blush text-roseAccent text-xs font-mono font-semibold">📸 Little Things Gallery</span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-cocoaDark">A Tiny Scrapbook of Polaroids</h1>
+          <p className="text-sm text-cocoa">A cozy scrapbook of real moments, little memories, and things worth smiling at.</p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          {cats.map((c) => (
+            <button key={c} onClick={() => setFilter(c)} className={`px-3.5 py-1.5 rounded-full text-xs font-mono ${filter === c ? 'bg-cocoaDark text-ivory' : 'bg-ivory border border-cocoa/15'}`}>{c}</button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 pt-2">
+          {items.map((it) => (
+            <div key={it.id} onClick={() => setExpanded(it)} style={{ transform: `rotate(${it.rotation || 0}deg)` }}
+              className="relative cursor-pointer bg-ivory p-4 pb-6 rounded-xl shadow-polaroid border border-cocoa/10 hover:rotate-0 hover:-translate-y-1.5 transition-all">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-5 bg-blushDeep/70 rotate-[-2deg] rounded-sm" />
+              <div className="aspect-[4/3] rounded-lg bg-cream border border-cocoa/10 flex items-center justify-center overflow-hidden">
+                {it.imageUrl ? <img src={it.imageUrl} alt={it.caption} className="w-full h-full object-cover" /> : <BubuDuduArt pose={it.placeholderPose} interactive={false} className="w-52 h-36" />}
+              </div>
+              <div className="pt-4 space-y-1">
+                <div className="flex justify-between text-[10px] font-mono text-softGrey"><span>{it.category}</span><span>{it.dateLabel}</span></div>
+                <h3 className="font-serif text-lg font-semibold text-cocoaDark">{it.caption}</h3>
+                <p className="font-handwriting text-xl text-cocoa">{it.handwrittenNote}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        {expanded && (
+          <div onClick={() => setExpanded(null)} className="fixed inset-0 z-50 bg-cocoaDark/55 backdrop-blur-sm flex items-center justify-center p-4">
+            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-3xl bg-ivory p-6 shadow-card space-y-4 relative">
+              <button onClick={() => setExpanded(null)} className="absolute top-4 right-4 text-cocoa">✕</button>
+              <div className="aspect-[4/3] rounded-2xl bg-cream border border-cocoa/10 flex items-center justify-center overflow-hidden">
+                {expanded.imageUrl ? <img src={expanded.imageUrl} alt={expanded.caption} className="w-full h-full object-cover" /> : <BubuDuduArt pose={expanded.placeholderPose} className="w-64 h-48" />}
+              </div>
+              <h3 className="font-serif text-2xl font-semibold text-cocoaDark">{expanded.caption}</h3>
+              <p className="font-handwriting text-2xl text-cocoa">{expanded.handwrittenNote}</p>
+              {expanded.audioCaption && (
+                <button onClick={() => { if (!soundEnabled) toggleSound(); setTimeout(() => soundEngine.playSparkle(), 60); }} className="px-4 py-2 rounded-full bg-lavender/70 text-xs font-mono">
+                  🎵 Play subtle chime ({expanded.audioCaption})
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </UniverseShell>
+  );
+}
+
+function FuturePlans() {
+  const { content, progress, markSectionVisited, togglePlanBookmark, discoverEgg } = useUniverse();
+  const [selId, setSelId] = useState(content.futurePlans[0]?.id);
+  useEffect(() => { markSectionVisited('plans'); }, [markSectionVisited]);
+  const sel = content.futurePlans.find((p) => p.id === selId) || content.futurePlans[0];
+
+  return (
+    <UniverseShell>
+      <div className="space-y-7">
+        <div className="text-center space-y-2 max-w-2xl mx-auto">
+          <span className="inline-block px-3 py-1 rounded-full bg-peach text-duduBrown text-xs font-mono font-semibold">🗺️ Future Plans • Gentle Possibilities</span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-cocoaDark">The Little Daydream Bucket List</h1>
+          <p className="text-sm text-cocoa">Just lighthearted ideas Yash would enjoy sharing whenever life feels light, never bookings or expectations.</p>
+        </div>
+        <div className="rounded-3xl bg-ivory border border-cocoa/15 shadow-card p-4 sm:p-6 space-y-4">
+          <div className="relative w-full h-[clamp(240px,42dvh,400px)] rounded-2xl bg-gradient-to-br from-[#FAF2E8] via-[#FBE8EE]/70 to-[#EAE2F8]/80 border border-cocoa/10 overflow-hidden">
+            <svg viewBox="0 0 800 380" className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+              <path d="M120 130 C240 60, 340 160, 440 180 C550 200, 620 100, 660 220 C520 290, 260 310, 130 290" stroke="#C39E88" strokeWidth="3" strokeDasharray="8 8" fill="none" />
+            </svg>
+            <button onClick={() => discoverEgg('egg-map-compass')} className="absolute top-3 right-3 w-11 h-11 rounded-full bg-ivory/90 border border-cocoa/20 shadow-sm text-lg hover:rotate-45 transition-transform" title="Tap daydream compass">🧭</button>
+            {content.futurePlans.map((p) => (
+              <button key={p.id} onClick={() => { soundEngine.playBoop(); setSelId(p.id); }} style={{ left: `${p.mapX}%`, top: `${p.mapY}%` }}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-[11px] font-medium shadow-md border ${sel?.id === p.id ? 'z-20 bg-cocoaDark text-ivory scale-110' : 'z-10 bg-ivory/95 text-cocoaDark border-cocoa/20'}`}>
+                📍 <span className="hidden md:inline">{p.title}</span>
+              </button>
+            ))}
+          </div>
+          {sel && (
+            <div className="rounded-2xl bg-cream/90 border border-cocoa/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-[11px] font-mono text-roseAccent font-semibold">{sel.category} • {sel.optionalLocation}</span>
+                <h3 className="font-serif text-xl font-semibold text-cocoaDark">{sel.title}</h3>
+                <p className="text-sm text-cocoa">{sel.description}</p>
+                <p className="font-handwriting text-xl text-duduBrown">{sel.customNote}</p>
+              </div>
+              <button onClick={() => togglePlanBookmark(sel.id)} className={`px-4 py-2 rounded-full text-xs font-medium border shrink-0 ${progress.bookmarkedPlans.includes(sel.id) ? 'bg-blush border-roseAccent' : 'bg-white border-cocoa/20'}`}>
+                {progress.bookmarkedPlans.includes(sel.id) ? '⭐ Starred' : '☆ Maybe someday'}
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {content.futurePlans.map((p) => (
+            <div key={p.id} onClick={() => setSelId(p.id)} className={`cursor-pointer rounded-3xl border p-5 flex flex-col justify-between gap-2 ${sel?.id === p.id ? 'bg-blush/50 border-roseAccent/50 shadow-card' : 'bg-ivory border-cocoa/15 shadow-soft'}`}>
+              <div className="space-y-1.5">
+                <div className="flex justify-between"><span className="text-2xl">{p.icon || '✨'}</span><button onClick={(e) => { e.stopPropagation(); togglePlanBookmark(p.id); }}>{progress.bookmarkedPlans.includes(p.id) ? '⭐' : '☆'}</button></div>
+                <span className="text-[10px] font-mono uppercase text-duduBrown block">{p.category}</span>
+                <h3 className="font-serif text-lg font-semibold text-cocoaDark">{p.title}</h3>
+                <p className="text-xs text-cocoa">{p.description}</p>
+              </div>
+              <p className="text-[11px] font-mono text-softGrey border-t border-cocoa/10 pt-2">📍 {p.optionalLocation}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+function SurpriseBox() {
+  const { content, markSectionVisited, markSurpriseOpened } = useUniverse();
+  const [phase, setPhase] = useState('wrapped');
+  useEffect(() => { markSectionVisited('surprise'); }, [markSectionVisited]);
+  const gift = content.surpriseGift;
+
+  const openBox = () => {
+    if (phase !== 'wrapped') return;
+    soundEngine.playSparkle(); setPhase('untying');
+    setTimeout(() => {
+      setPhase('opened'); markSurpriseOpened();
+      if (window.confetti) window.confetti({ particleCount: 90, spread: 85, origin: { y: 0.6 }, colors: ['#F4BACB', '#C3B1E1', '#F4BE9E', '#D96B8A'] });
+    }, 850);
+  };
+
+  return (
+    <UniverseShell>
+      <div className="max-w-3xl mx-auto space-y-7 text-center">
+        <div className="space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-blush text-roseAccent text-xs font-mono font-semibold">🎁 The Surprise Box</span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-cocoaDark">A Little Gift Wrapped With Care</h1>
+        </div>
+        {phase !== 'opened' ? (
+          <div className="rounded-3xl bg-ivory border border-blushDeep/50 shadow-card p-8 sm:p-12 flex flex-col items-center space-y-6">
+            <BubuDuduArt pose={phase === 'untying' ? 'celebrate' : 'peeking'} className="w-56 h-40" />
+            <div onClick={openBox} className="cursor-pointer select-none">
+              <svg viewBox="0 0 220 190" className="w-48 h-40 sm:w-56 sm:h-48 drop-shadow-md">
+                <ellipse cx="110" cy="175" rx="75" ry="10" fill="#E8D6CE" opacity="0.65" />
+                <rect x="38" y="76" width="144" height="92" rx="14" fill="#FBE8EE" stroke="#D96B8A" strokeWidth="2.5" />
+                <rect x="97" y="76" width="26" height="92" fill="#D96B8A" opacity={phase === 'untying' ? 0.35 : 0.9} />
+                <g style={{ transformOrigin: '40px 60px', transform: phase === 'untying' ? 'translateY(-24px) rotate(-14deg)' : 'translateY(0)', transition: 'transform 0.65s cubic-bezier(0.34,1.56,0.64,1)' }}>
+                  <rect x="30" y="50" width="160" height="32" rx="10" fill="#F4BACB" stroke="#D96B8A" strokeWidth="2.5" />
+                  <rect x="97" y="50" width="26" height="32" fill="#D96B8A" />
+                  <path d="M110 50 C85 20 62 32 75 50 Z" fill="#E57A97" stroke="#C95273" strokeWidth="2" />
+                  <path d="M110 50 C135 20 158 32 145 50 Z" fill="#E57A97" stroke="#C95273" strokeWidth="2" />
+                  <circle cx="110" cy="48" r="8" fill="#C95273" />
+                </g>
+              </svg>
+            </div>
+            <button onClick={openBox} className="px-7 py-3.5 rounded-full bg-roseAccent text-white font-medium text-sm shadow-card hover:scale-105 transition-transform">
+              ✨ {phase === 'untying' ? 'Untying ribbon...' : 'Discover the little surprise'}
+            </button>
+          </div>
+        ) : (
+          <div className="rounded-3xl bg-ivory border-2 border-roseAccent/35 shadow-card p-6 sm:p-10 space-y-6 text-left animate-fade-slide">
+            <div className="flex justify-between items-center border-b border-cocoa/10 pb-3 text-xs font-mono">
+              <span className="text-roseAccent font-bold">✨ SURPRISE UNWRAPPED</span>
+              {!gift.isCustomized && <span className="px-3 py-1 rounded-full bg-peach text-duduBrown">Customizable Slot</span>}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div className="rounded-2xl bg-cream border border-cocoa/10 aspect-[4/3] flex items-center justify-center overflow-hidden p-4">
+                {gift.imageUrl ? <img src={gift.imageUrl} alt={gift.title} className="w-full h-full object-cover rounded-xl" /> : <BubuDuduArt pose="holdingHeart" className="w-48 h-36" />}
+              </div>
+              <div className="space-y-3">
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-cocoaDark">{gift.title}</h2>
+                <p className="text-xs font-mono text-roseAccent">{gift.subtitle}</p>
+                <p className="text-sm text-cocoa leading-relaxed">{gift.description}</p>
+                <div className="rounded-2xl bg-blush/45 border border-blushDeep p-4 font-handwriting text-xl text-cocoaDark">"{gift.personalNote}"</div>
+                {gift.deliveryInfo && <p className="text-xs font-mono text-duduBrown">📦 {gift.deliveryInfo}</p>}
+              </div>
+            </div>
+            <div className="pt-3 border-t border-cocoa/10 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-softGrey">Gentle reminder: Accepting or viewing a gift creates zero obligation.</span>
+              <button onClick={() => setPhase('wrapped')} className="px-4 py-2 rounded-full border border-cocoa/20 text-xs font-mono">↻ Wrap it back up</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </UniverseShell>
+  );
+}
+
+function NoteFromDuddu() {
+  const { content, navigate, markSectionVisited, markNoteRead } = useUniverse();
+  const note = content.noteFromDuddu;
+  useEffect(() => { markSectionVisited('note'); markNoteRead(); }, [markSectionVisited, markNoteRead]);
+
+  return (
+    <UniverseShell dark>
+      <div className="max-w-3xl mx-auto space-y-8 py-2">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-blush text-xs font-mono">✉️ A Quiet Corner • Stationery</span>
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-ivory">A Note From Duddu</h1>
+        </div>
+        <article className="stationery-paper rounded-3xl p-6 sm:p-10 md:p-12 text-cocoaDark shadow-card space-y-5">
+          <p className="font-handwriting text-3xl sm:text-4xl font-semibold text-duduBrown">{note.greeting}</p>
+          <div className="space-y-4 text-base sm:text-lg leading-relaxed font-serif">
+            {note.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+          <div className="pt-4 border-t border-cocoa/15 flex flex-wrap justify-between items-end gap-3">
+            <div><p className="font-handwriting text-2xl text-cocoa">{note.closingLine}</p><p className="font-handwriting text-3xl font-bold text-roseAccent">{note.signature}</p></div>
+            <span className="text-[11px] font-mono text-softGrey">No reply expected • Take your time</span>
+          </div>
+        </article>
+        <div className="text-center space-y-4">
+          <BubuDuduArt pose="stargazing" className="w-64 h-44 mx-auto" />
+          <p className="font-serif italic text-lg sm:text-xl text-blush">"{note.footerReminder}"</p>
+          <button onClick={() => navigate('/universe')} className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-ivory text-xs font-mono border border-white/15">← Return to Our Little Universe</button>
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function AdminStudio() {
+  const { content, updateContent, resetContent } = useUniverse();
+  const HASH_KEY = 'ps_universe_standalone_admin_hash_v2';
+  const [hasHash, setHasHash] = useState(() => !!localStorage.getItem(HASH_KEY));
+  const [unlocked, setUnlocked] = useState(false);
+  const [pass, setPass] = useState('');
+  const [err, setErr] = useState('');
+  const [draft, setDraft] = useState(content);
+  const [tab, setTab] = useState('messages');
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => setDraft(content), [content]);
+
+  const submitPass = async (e) => {
+    e.preventDefault(); setErr('');
+    if (!pass.trim()) return setErr('Please enter a passphrase.');
+    const dig = await sha256(pass.trim());
+    const stored = localStorage.getItem(HASH_KEY);
+    if (!stored) { localStorage.setItem(HASH_KEY, dig); setHasHash(true); setUnlocked(true); setPass(''); }
+    else if (stored === dig) { setUnlocked(true); setPass(''); }
+    else setErr('Incorrect passphrase.');
+  };
+
+  if (!unlocked) {
+    return (
+      <UniverseShell>
+        <div className="max-w-md mx-auto py-10">
+          <form onSubmit={submitPass} className="rounded-3xl bg-ivory border border-cocoa/15 shadow-card p-6 sm:p-8 space-y-5 text-center">
+            <div className="text-3xl">🔒</div>
+            <h1 className="font-serif text-2xl font-semibold text-cocoaDark">Yash’s Personalization Studio</h1>
+            <p className="text-xs text-cocoa">{hasHash ? 'Enter the passphrase you set on this browser.' : 'First time setup: create a local passphrase (SHA-256 hashed in your browser—zero hardcoded passwords).'}</p>
+            <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder={hasHash ? 'Passphrase' : 'Create private passphrase'} className="w-full px-4 py-3 rounded-2xl border border-cocoa/20 bg-cream text-sm" />
+            {err && <p className="text-xs text-rose-600">{err}</p>}
+            <button type="submit" className="w-full py-3 rounded-full bg-cocoaDark text-ivory text-sm font-medium">{hasHash ? 'Unlock Studio' : 'Set Passphrase & Open'}</button>
+          </form>
+        </div>
+      </UniverseShell>
+    );
+  }
+
+  return (
+    <UniverseShell>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-ivory border border-cocoa/15 p-4 shadow-soft">
+          <div>
+            <span className="text-xs font-mono text-roseAccent font-bold">🛡️ Studio Unlocked</span>
+            <h1 className="font-serif text-2xl font-semibold text-cocoaDark">Edit Universe Content & Photos</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {notice && <span className="text-xs font-mono text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">{notice}</span>}
+            <button onClick={() => { updateContent(draft); setNotice('Saved!'); setTimeout(() => setNotice(''), 2500); }} className="px-4 py-2 rounded-full bg-roseAccent text-white text-xs font-medium">Save Changes</button>
+            <button onClick={() => { const b = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'universe-config.json'; a.click(); URL.revokeObjectURL(u); }} className="px-3 py-2 rounded-full bg-cream border border-cocoa/15 text-xs">⬇ Export JSON</button>
+            <button onClick={() => { resetContent(); setNotice('Defaults restored.'); }} className="px-3 py-2 rounded-full bg-cream border border-cocoa/15 text-xs">↻ Reset</button>
+            <button onClick={() => setUnlocked(false)} className="px-3 py-2 rounded-full border border-cocoa/15 text-xs">Lock</button>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {[['messages', 'Entrance & Note'], ['story', 'Story Chapters'], ['quizzes', 'Quizzes & Prompts'], ['gallery', 'Gallery Photos'], ['gift', 'Plans & Gift'], ['eggs', 'Easter Eggs']].map(([k, lbl]) => (
+            <button key={k} onClick={() => setTab(k)} className={`px-4 py-2 rounded-full text-xs font-mono ${tab === k ? 'bg-cocoaDark text-ivory' : 'bg-ivory border border-cocoa/15'}`}>{lbl}</button>
+          ))}
+        </div>
+        <div className="rounded-3xl bg-ivory border border-cocoa/15 shadow-soft p-5 sm:p-7 space-y-4">
+          {tab === 'messages' && (
+            <div className="space-y-3">
+              <input value={draft.entrance.line1} onChange={(e) => setDraft({ ...draft, entrance: { ...draft.entrance, line1: e.target.value } })} className="w-full p-2.5 rounded-xl border bg-cream text-sm" />
+              <input value={draft.entrance.line2} onChange={(e) => setDraft({ ...draft, entrance: { ...draft.entrance, line2: e.target.value } })} className="w-full p-2.5 rounded-xl border bg-cream text-sm" />
+              {draft.noteFromDuddu.paragraphs.map((p, i) => (
+                <textarea key={i} rows={3} value={p} onChange={(e) => {
+                  const ps = [...draft.noteFromDuddu.paragraphs]; ps[i] = e.target.value;
+                  setDraft({ ...draft, noteFromDuddu: { ...draft.noteFromDuddu, paragraphs: ps } });
+                }} className="w-full p-2.5 rounded-xl border bg-cream text-sm" />
+              ))}
+            </div>
+          )}
+          {tab === 'story' && draft.storyChapters.map((ch, idx) => (
+            <div key={ch.id} className="p-3.5 rounded-2xl bg-cream border space-y-2">
+              <input value={ch.title} onChange={(e) => { const c = [...draft.storyChapters]; c[idx] = { ...ch, title: e.target.value }; setDraft({ ...draft, storyChapters: c }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs font-semibold" />
+              {ch.cards.map((card, cIdx) => (
+                <textarea key={cIdx} rows={2} value={card.body} onChange={(e) => {
+                  const c = [...draft.storyChapters]; const cards = [...ch.cards]; cards[cIdx] = { ...card, body: e.target.value }; c[idx] = { ...ch, cards }; setDraft({ ...draft, storyChapters: c });
+                }} className="w-full p-2 rounded-xl border bg-ivory text-xs" />
+              ))}
+            </div>
+          ))}
+          {tab === 'gallery' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {draft.gallery.map((g, idx) => (
+                <div key={g.id} className="p-3.5 rounded-2xl bg-cream border space-y-2">
+                  <input value={g.caption} onChange={(e) => { const gal = [...draft.gallery]; gal[idx] = { ...g, caption: e.target.value }; setDraft({ ...draft, gallery: gal }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs font-semibold" />
+                  <input value={g.handwrittenNote} onChange={(e) => { const gal = [...draft.gallery]; gal[idx] = { ...g, handwrittenNote: e.target.value }; setDraft({ ...draft, gallery: gal }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs" />
+                  <input type="file" accept="image/*" onChange={(e) => {
+                    const f = e.target.files?.[0]; if (!f) return;
+                    const r = new FileReader(); r.onload = () => { const gal = [...draft.gallery]; gal[idx] = { ...g, imageUrl: r.result }; setDraft({ ...draft, gallery: gal }); }; r.readAsDataURL(f);
+                  }} className="text-xs" />
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === 'quizzes' && (
+            <div className="space-y-4">
+              {draft.quizzes.map((q, qIdx) => (
+                <div key={q.id} className="p-3.5 rounded-2xl bg-cream border space-y-2">
+                  <input value={q.title} onChange={(e) => { const qs = [...draft.quizzes]; qs[qIdx] = { ...q, title: e.target.value }; setDraft({ ...draft, quizzes: qs }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs font-semibold" />
+                  {q.questions.map((ques, quesIdx) => (
+                    <input key={ques.id} value={ques.prompt} onChange={(e) => {
+                      const qs = [...draft.quizzes]; const questions = [...q.questions]; questions[quesIdx] = { ...ques, prompt: e.target.value }; qs[qIdx] = { ...q, questions }; setDraft({ ...draft, quizzes: qs });
+                    }} className="w-full p-2 rounded-xl border bg-ivory text-xs" />
+                  ))}
+                </div>
+              ))}
+              {draft.whoKnowsPrompts.map((wk, i) => (
+                <div key={wk.id} className="p-3 rounded-2xl bg-cream border space-y-1.5">
+                  <input value={wk.question} onChange={(e) => { const nxt = [...draft.whoKnowsPrompts]; nxt[i] = { ...wk, question: e.target.value }; setDraft({ ...draft, whoKnowsPrompts: nxt }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs font-semibold" />
+                  <input value={wk.dudduGuess} onChange={(e) => { const nxt = [...draft.whoKnowsPrompts]; nxt[i] = { ...wk, dudduGuess: e.target.value }; setDraft({ ...draft, whoKnowsPrompts: nxt }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs" />
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === 'gift' && (
+            <div className="space-y-4">
+              <div className="space-y-3 p-4 rounded-2xl bg-blush/35 border">
+                <input value={draft.surpriseGift.title} onChange={(e) => setDraft({ ...draft, surpriseGift: { ...draft.surpriseGift, isCustomized: true, title: e.target.value } })} className="w-full p-2.5 rounded-xl border bg-ivory text-sm font-semibold" />
+                <textarea rows={2} value={draft.surpriseGift.description} onChange={(e) => setDraft({ ...draft, surpriseGift: { ...draft.surpriseGift, isCustomized: true, description: e.target.value } })} className="w-full p-2.5 rounded-xl border bg-ivory text-sm" />
+                <textarea rows={2} value={draft.surpriseGift.personalNote} onChange={(e) => setDraft({ ...draft, surpriseGift: { ...draft.surpriseGift, isCustomized: true, personalNote: e.target.value } })} className="w-full p-2.5 rounded-xl border bg-ivory text-sm" />
+                <input value={draft.surpriseGift.deliveryInfo} onChange={(e) => setDraft({ ...draft, surpriseGift: { ...draft.surpriseGift, deliveryInfo: e.target.value } })} className="w-full p-2 rounded-xl border bg-ivory text-xs" />
+                <input type="file" accept="image/*" onChange={(e) => {
+                  const f = e.target.files?.[0]; if (!f) return;
+                  const r = new FileReader(); r.onload = () => setDraft({ ...draft, surpriseGift: { ...draft.surpriseGift, isCustomized: true, imageUrl: r.result } }); r.readAsDataURL(f);
+                }} className="text-xs" />
+              </div>
+              {draft.futurePlans.map((pl, i) => (
+                <div key={pl.id} className="p-3 rounded-2xl bg-cream border grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input value={pl.title} onChange={(e) => { const nxt = [...draft.futurePlans]; nxt[i] = { ...pl, title: e.target.value }; setDraft({ ...draft, futurePlans: nxt }); }} className="p-2 rounded-xl border bg-ivory text-xs font-semibold" />
+                  <input value={pl.optionalLocation} onChange={(e) => { const nxt = [...draft.futurePlans]; nxt[i] = { ...pl, optionalLocation: e.target.value }; setDraft({ ...draft, futurePlans: nxt }); }} className="p-2 rounded-xl border bg-ivory text-xs" />
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === 'eggs' && (
+            <div className="space-y-3">
+              {draft.easterEggs.map((eg, i) => (
+                <div key={eg.id} className="p-3 rounded-2xl bg-cream border space-y-1.5">
+                  <span className="text-xs font-mono font-bold text-roseAccent">{eg.title}</span>
+                  <input value={eg.secretMessage} onChange={(e) => { const nxt = [...draft.easterEggs]; nxt[i] = { ...eg, secretMessage: e.target.value }; setDraft({ ...draft, easterEggs: nxt }); }} className="w-full p-2 rounded-xl border bg-ivory text-xs" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </UniverseShell>
+  );
+}
+
+function UniverseRouter() {
+  const { route } = useUniverse();
+  if (route === '/universe') return <MainUniverse />;
+  if (route === '/story') return <StoryCorner />;
+  if (route === '/arcade') return <ArcadeHub />;
+  if (route === '/quizzes') return <QuizRoom />;
+  if (route === '/gallery') return <LittleThingsGallery />;
+  if (route === '/plans') return <FuturePlans />;
+  if (route === '/surprise') return <SurpriseBox />;
+  if (route === '/note') return <NoteFromDuddu />;
+  if (route === '/admin') return <AdminStudio />;
+  return <GrandEntrance />;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <UniverseProvider>
+    <UniverseRouter />
+  </UniverseProvider>
+);
+</script>
+</body>
+</html>
